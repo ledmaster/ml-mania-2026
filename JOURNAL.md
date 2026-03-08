@@ -466,3 +466,16 @@
 - Artifacts: `artifacts/iteration_35_recency_weighted_quality/validation_summary.json`.
 - Notes: This candidate lowers the average Brier versus iteration 32, but it improves only 2021 and 2022 while regressing on 2023, 2024, and 2025. The recency weighting is promising but not robust enough under the 4-of-5 rule, so it is rejected.
 - Next step: Test whether capping blowout margins produces a cleaner quality estimate than pure recency weighting.
+
+### 2026-03-08 15:45 UTC - Capped-Margin Filtered Quality
+
+- Hypothesis: The current best filtered-quality feature may be too sensitive to regular-season blowouts, so capping the point-margin target inside the Vilnius-style quality solve can reduce noise and improve robustness.
+- Data window: Same as iteration 32, using same-season regular-season compact results and same-season tournament seeds, with regular-season score margins clipped to `[-15, 15]` before solving the filtered quality system.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 26 features plus `low_capped_margin_quality`, `high_capped_margin_quality`, and `delta_capped_margin_quality`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 32.
+- Mean Brier: 0.168692.
+- Fold scores: 2021=0.184963, 2022=0.188442, 2023=0.177700, 2024=0.155115, 2025=0.137240.
+- Artifacts: `artifacts/iteration_36_capped_margin_quality/validation_summary.json`.
+- Notes: This candidate lowers the average Brier versus iteration 32 and improves 2021, 2022, and 2024, but it regresses on 2023 and 2025. It still fails the 4-of-5-fold rule, so it is rejected.
+- Next step: Combine recency weighting and margin capping to test whether the two partial gains are complementary.
