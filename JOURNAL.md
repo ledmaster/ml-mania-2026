@@ -570,3 +570,16 @@
 - Artifacts: `artifacts/iteration_43_iteration_38_optuna_blend_conservative/validation_summary.json`.
 - Notes: The more conservative blend still improves only 2021, 2022, and 2025 versus iteration 38 while regressing on 2023 and 2024. The global blend path is not fixing the same fold pair, so this candidate is rejected.
 - Next step: Move to division-specific composition, since the tuned model appears materially more useful for women than for men on the current feature stack.
+
+### 2026-03-08 16:18 UTC - Division-Specific Margin Models On Iteration 38
+
+- Hypothesis: The Optuna-tuned regressor appears complementary by division rather than globally, so using the accepted baseline regressor for men and the tuned regressor for women on the same iteration 38 feature stack can capture the tuned model's women-side gains without reintroducing the men-side regression seen in 2023.
+- Data window: Same as iteration 38.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 38.
+- LightGBM config: Division-specific pooled-margin composition on a shared feature table. Men use the accepted iteration 38 `LGBMRegressor`; women use the Optuna-tuned `LGBMRegressor` from iteration 41. The resulting raw margins are passed through the same bracket-aware nested OOF logistic calibrator.
+- Mean Brier: 0.167112.
+- Fold scores: 2021=0.183228, 2022=0.189536, 2023=0.173191, 2024=0.154749, 2025=0.134857.
+- Artifacts: `artifacts/iteration_44_division_specific_margin_models/validation_summary.json`.
+- Notes: This candidate lowers the mean Brier and improves 4 of 5 folds versus iteration 38, missing only 2024. It is accepted as the new current best model. The key improvement came from letting the tuned regressor influence women only, instead of forcing its tradeoffs onto both divisions.
+- Next step: Carry iteration 44 forward as the active benchmark before revisiting any additional tuning or calibration changes.
