@@ -440,3 +440,16 @@
 - Artifacts: `artifacts/iteration_33_vilnius_selected_stat_subset/validation_summary.json`.
 - Notes: The stat-pruned candidate improves only 2021 and 2025 versus the new benchmark from iteration 32 and loses on average. The Vilnius stat subset is too aggressive once bracket features and filtered quality are already present, so this candidate is rejected.
 - Next step: Keep iteration 32 as the active benchmark and move on to the next previous-winner notebook or to final-submission wiring when requested.
+
+### 2026-03-08 15:30 UTC - Optuna LightGBM Tuning On Iteration 32
+
+- Hypothesis: The current best pooled margin-regression pipeline may still have untapped LightGBM headroom, and a small Optuna search over regressor hyperparameters can beat the hand-carried smooth parameter family without changing the feature stack or calibrator design.
+- Data window: Same as iteration 32, using the current pooled Selection Sunday feature table with Vilnius filtered quality and the same bracket-aware nested OOF logistic calibration.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 32.
+- LightGBM config: Optuna TPE search with 20 trials over pooled `LGBMRegressor` hyperparameters, freezing `n_estimators=400` and using no early stopping. Search space covered `learning_rate`, `num_leaves`, `min_child_samples`, `subsample`, `colsample_bytree`, `reg_lambda`, and `min_split_gain`.
+- Mean Brier: No accepted trial. Best raw trial mean Brier `0.168698`.
+- Fold scores: Best raw trial 2021=0.182792, 2022=0.188018, 2023=0.178656, 2024=0.159643, 2025=0.134380.
+- Artifacts: `artifacts/iteration_34_optuna_tune_iteration_32/validation_summary.json`.
+- Notes: The best raw trial lowered the average Brier versus iteration 32 but improved only 3 of 5 folds: 2021, 2022, and 2025. Under the project rule, it is rejected. The search therefore suggests there is still average-score headroom in LightGBM tuning, but the current best remains more robust across folds than the best 20-trial Optuna candidate.
+- Next step: If we revisit tuning, bias the search toward recovering 2023 and 2024 rather than chasing average Brier alone, or run a larger search only after deciding that the 4-of-5 gate should remain unchanged.
