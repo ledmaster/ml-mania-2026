@@ -687,3 +687,16 @@
 - Artifacts: `artifacts/iteration_52_ridge_capped_quality/validation_summary.json`.
 - Notes: This candidate improves 2021 and 2022 versus iteration 44 but regresses on 2023, 2024, and 2025. The result confirms that additive quality variants are no longer a strong enough standalone branch, so further progress is more likely to come from model composition than from another isolated quality view.
 - Next step: Treat the strongest near-miss, iteration 50, as a complementary model and test a conservative raw-margin blend with iteration 44.
+
+### 2026-03-08 20:48 UTC - Conservative Raw-Margin Blend Of Iteration 44 And Iteration 50
+
+- Hypothesis: Iteration 50 is the strongest near-miss after iteration 44, so a conservative raw-margin blend can keep its gains in 2021, 2022, and 2025 while smoothing away the small fold regressions that blocked it from acceptance as a standalone replacement.
+- Data window: Same as iteration 44.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Two synchronized feature stacks. The benchmark branch uses the accepted iteration 44 feature stack. The alternative branch uses the iteration 50 feature stack with capped two-hop seeded-closure quality. Raw margins are blended `0.75` benchmark and `0.25` alternative before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 44 on both branches, with only the feature stack differing on the alternative side.
+- Mean Brier: 0.167003.
+- Fold scores: 2021=0.182754, 2022=0.189200, 2023=0.173824, 2024=0.154629, 2025=0.134609.
+- Artifacts: `artifacts/iteration_53_iteration_44_iteration_50_blend/validation_summary.json`.
+- Notes: This candidate lowers the mean Brier versus iteration 44 and improves 4 of 5 folds, missing only 2023 by a small amount. It is accepted as the new current best model. The key win came from using iteration 50 as a complementary margin source instead of forcing it to replace the accepted baseline.
+- Next step: Carry iteration 53 forward as the new benchmark before testing any further compositions or calibrator changes.
