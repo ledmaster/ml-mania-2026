@@ -518,3 +518,16 @@
 - Artifacts: `artifacts/iteration_39_vilnius_plus_recency_quality/validation_summary.json`.
 - Notes: This candidate improves only 2022 versus the new accepted benchmark from iteration 38 and regresses the other four folds while also missing the benchmark mean. The recency-weighted quality view is rejected as an additive feature.
 - Next step: Test the combined additive quality-view variant in case the recency signal only becomes useful when paired with the capped-margin quality view.
+
+### 2026-03-08 16:00 UTC - Add Both Extra Quality Views To Iteration 38
+
+- Hypothesis: The capped-margin and recency-weighted quality views may only become useful together, giving the model multiple tournament-focused strength views that are individually weak but jointly complementary to the accepted iteration 38 stack.
+- Data window: Same as iteration 38, using same-season regular-season compact results and same-season tournament seeds, with one added quality view clipped to `[-15, 15]` and the other weighted from `0.5` to `1.5` by `DayNum`.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 38 features plus the recency-weighted quality block and the capped-margin quality block.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 38.
+- Mean Brier: 0.168543.
+- Fold scores: 2021=0.186548, 2022=0.190135, 2023=0.175093, 2024=0.155350, 2025=0.135591.
+- Artifacts: `artifacts/iteration_40_vilnius_plus_quality_views/validation_summary.json`.
+- Notes: This combined additive candidate improves 2021, 2022, and 2025 versus iteration 38, but it regresses on 2023 and 2024 and still misses the benchmark average. The quality-variant path now looks exhausted as a direct next step, so this candidate is rejected.
+- Next step: Move to model-composition ideas on top of iteration 38, starting with the strongest complementary parameterization we already observed in the Optuna search.
