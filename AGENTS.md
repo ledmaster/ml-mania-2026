@@ -45,6 +45,8 @@
 - Use `data/SampleSubmissionStage2.csv` as the canonical 2026 submission target.
 - Maintain a root `JOURNAL.md` and append a short entry for each completed run that changes features, params, or ensemble composition.
 - Default experiment runs should be validation-only. Do not generate a submission file or dump trained model files for every experiment.
+- Accepted experiments should still be submission-capable in design, even when the script only runs validation.
+- For any accepted candidate, keep a clear path to build the same feature set and probability mapping for the full 2026 Stage 2 submission universe once the required current-season files are available.
 - Only create a full Stage 2 submission file and persist trained model artifacts when the user explicitly asks for them.
 
 ## Modeling Rules
@@ -58,6 +60,8 @@
 - Current-season tournament seeds and other final pre-tournament fields are allowed for final submission and for historical validation folds when they would have been available by that season's Selection Sunday-style refresh.
 - Current-season Massey Ordinals are allowed using the latest pre-deadline snapshot available for that stage of the workflow. Historical validation should mirror the best Selection Sunday-style cutoff available for that season, while final 2026 submission experiments may also use later submission-week `DayNum=132` updates.
 - Submission generation must cover every possible same-division matchup required by Stage 2, not just seeded tournament teams.
+- Do not accept feature pipelines that only work on historical tournament-result rows unless there is a clear, documented way to construct the same features for all 2026 submission matchups.
+- When a candidate is accepted, verify that its feature definitions, matchup orientation, and calibration approach can be reused for final-train and final-predict inference without changing the modeling idea.
 - When using external team data, map names through `MTeamSpellings.csv` or `WTeamSpellings.csv` before joining.
 
 ## Experiment Tracking
