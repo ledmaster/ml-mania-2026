@@ -505,3 +505,16 @@
 - Artifacts: `artifacts/iteration_38_vilnius_plus_capped_quality/validation_summary.json`.
 - Notes: This candidate lowers the mean Brier and improves all 5 folds versus iteration 32. It is accepted as the new current best model. The most useful follow-up from the failed replacement runs was not to swap out the existing quality feature, but to keep the baseline Vilnius quality and add the capped-margin quality as a complementary second view.
 - Next step: Stop the current search here and carry this new accepted benchmark forward before considering any further tuning or additive quality views.
+
+### 2026-03-08 15:56 UTC - Add Recency-Weighted Quality To Iteration 38
+
+- Hypothesis: The recency-weighted quality view may still help once paired with the stronger iteration 38 benchmark, even though it was not a robust standalone replacement for the Vilnius quality feature.
+- Data window: Same as iteration 38, using same-season regular-season compact results and same-season tournament seeds, with the added quality view weighted from `0.5` to `1.5` by regular-season `DayNum`.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 38 features plus `low_recency_weighted_quality`, `high_recency_weighted_quality`, and `delta_recency_weighted_quality`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 38.
+- Mean Brier: 0.169634.
+- Fold scores: 2021=0.187124, 2022=0.189512, 2023=0.175996, 2024=0.158652, 2025=0.136888.
+- Artifacts: `artifacts/iteration_39_vilnius_plus_recency_quality/validation_summary.json`.
+- Notes: This candidate improves only 2022 versus the new accepted benchmark from iteration 38 and regresses the other four folds while also missing the benchmark mean. The recency-weighted quality view is rejected as an additive feature.
+- Next step: Test the combined additive quality-view variant in case the recency signal only becomes useful when paired with the capped-margin quality view.
