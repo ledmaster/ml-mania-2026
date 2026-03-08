@@ -42,6 +42,8 @@
 - Keep raw inputs untouched. If new output directories are needed, create user-facing locations such as `artifacts/`, `models/`, or `submissions/` only when required and keep large generated files out of git.
 - Use `data/SampleSubmissionStage2.csv` as the canonical 2026 submission target.
 - Maintain a root `JOURNAL.md` and append a short entry for each completed run that changes features, params, or ensemble composition.
+- Default experiment runs should be validation-only. Do not generate a submission file or dump trained model files for every experiment.
+- Only create a full Stage 2 submission file and persist trained model artifacts for the current accepted best model or when the user explicitly asks for them.
 
 ## Modeling Rules
 
@@ -61,6 +63,7 @@
 - Log every completed run that changes features, params, or ensemble composition with date, hypothesis, fold seasons, feature set summary, LightGBM configuration summary, mean Brier, fold-level Brier scores, artifact paths, and the next action.
 - If a run fails or is aborted, log the failure reason briefly so the same dead end is not retried blindly.
 - Prefer short, append-only journal entries over rewriting prior conclusions.
+- For routine rejected experiments, a validation summary is enough. Do not require model dumps or submission artifacts to consider the run complete.
 
 ## Useful Commands
 
@@ -98,7 +101,7 @@ If a command depends on files or configuration that do not exist yet, say that c
 
 ## Commit And Review Notes
 
-- Commit after logging every new experiment.
+- Commit after each completed run that changes features, params, or ensemble composition.
 - Commit messages should use a concise imperative subject and optional bullet points for important details.
 - Do not put email addresses in commit messages.
 - Do not use backticks inside `git commit -m` arguments.
