@@ -11,6 +11,7 @@
 - The competition combines both men's (`M...`) and women's (`W...`) tournaments in one submission. Keep those data flows explicit so features are not mixed accidentally.
 - Stage 2 requires predictions for every possible team matchup in 2026, not just the final tournament field.
 - The local data description says the current-season files are complete through February 4, 2026. If a task depends on fresher competition data, verify whether the local files have been updated before modeling.
+- Competition-host refreshes matter for current-season features: expect one final full refresh on Selection Sunday or the following morning, and treat late-week `DayNum=132` Massey updates as valid pre-deadline inputs when they become available.
 
 ## Evaluation And Validation
 
@@ -18,7 +19,7 @@
 - Local model selection should be driven by walk-forward validation by season.
 - Always run the full walk-forward validation over the latest 5 available completed seasons.
 - Use each year as its own validation fold with training restricted to prior seasons only.
-- Validation-year features may be built for that season, but only from information that would have been available before that season started.
+- Validation-year features may be built for that season, but only from information that would have been available by that season's Selection Sunday or equivalent final pre-tournament data refresh.
 - Report mean Brier across those 5 folds, and keep the individual fold scores for comparison.
 - Any model, feature set, or ensemble must be accepted or rejected based on this validation.
 - A candidate is only considered improved if it lowers mean validation Brier and improves at least 4 of the 5 folds.
@@ -26,6 +27,7 @@
 - Do not use random row splits for primary validation.
 - Do not skip folds to iterate faster. Speed should come from caching and efficient feature generation, not from partial validation.
 - Because 2026 Stage 2 submissions score `0.0` before the tournaments are played, do not use the Kaggle leaderboard for model selection before live games begin.
+- Play-in games do not affect official scoring, so do not spend meaningful model-selection effort optimizing predictions for those matchups.
 
 ## Repository Layout
 
@@ -37,7 +39,7 @@
 
 - Start with simple checks before deeper changes: schema inspection, season coverage, duplicate game keys, null handling, and row-count sanity checks.
 - Prefer Polars `LazyFrame` pipelines for feature engineering and joins. Push work into the Polars engine instead of Python loops.
-- Use `duckdb` or lazy CSV scans for large-file inspection. `data/MMasseyOrdinals.csv` is especially large, so avoid eager full-file loads unless necessary.
+- Use `duckdb` or lazy CSV scans for large-file inspection. `data/MMasseyOrdinals.csv` is especially large, so avoid eager full-file loads unless necessary, especially when reprocessing updated `DayNum=132` snapshots during submission week.
 - The local machine has 32 GB RAM and 4 CPU cores. Favor memory-aware transformations, cached intermediates, and reusable feature tables.
 - Keep raw inputs untouched. If new output directories are needed, create user-facing locations such as `artifacts/`, `models/`, or `submissions/` only when required and keep large generated files out of git.
 - Use `data/SampleSubmissionStage2.csv` as the canonical 2026 submission target.
@@ -47,12 +49,14 @@
 
 ## Modeling Rules
 
-- Avoid target leakage. Validation splits should be season-based and should mirror the information available before the tournament starts.
+- Avoid target leakage. Validation splits should be season-based and should mirror the information available at each season's Selection Sunday or equivalent final pre-tournament data refresh.
 - When converting historical games into supervised rows, normalize the representation carefully so winner/loser columns do not leak directly into the target.
 - Canonicalize matchup rows to lower TeamID and higher TeamID when training submission-aligned models. Keep labels and feature orientation consistent so predictions mean `P(lower TeamID wins)`.
 - Men and women may be modeled together or separately. Pooled models, division-specific models, and hybrids are all allowed if they improve validation, preserve clear feature semantics, and remain LightGBM-only.
 - Prioritize feature engineering and LightGBM modeling that capture team strength, recent form, schedule strength, matchup deltas, seed-derived context when available, and ranking features that respect timing.
 - The final solution may be a single LightGBM model or a LightGBM-only ensemble, and every inclusion in that solution must earn its place through the mandatory 5-fold walk-forward validation.
+- Current-season tournament seeds and other final pre-tournament fields are allowed for final submission and for historical validation folds when they would have been available by that season's Selection Sunday-style refresh.
+- Current-season Massey Ordinals are allowed using the latest pre-deadline snapshot available for that stage of the workflow. Historical validation should mirror the best Selection Sunday-style cutoff available for that season, while final 2026 submission experiments may also use later submission-week `DayNum=132` updates.
 - Submission generation must cover every possible same-division matchup required by Stage 2, not just seeded tournament teams.
 - When using external team data, map names through `MTeamSpellings.csv` or `WTeamSpellings.csv` before joining.
 
