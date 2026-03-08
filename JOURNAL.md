@@ -531,3 +531,16 @@
 - Artifacts: `artifacts/iteration_40_vilnius_plus_quality_views/validation_summary.json`.
 - Notes: This combined additive candidate improves 2021, 2022, and 2025 versus iteration 38, but it regresses on 2023 and 2024 and still misses the benchmark average. The quality-variant path now looks exhausted as a direct next step, so this candidate is rejected.
 - Next step: Move to model-composition ideas on top of iteration 38, starting with the strongest complementary parameterization we already observed in the Optuna search.
+
+### 2026-03-08 16:05 UTC - Optuna Parameterization On Iteration 38
+
+- Hypothesis: The best raw Optuna parameterization found on iteration 32 may become robust enough once paired with the stronger iteration 38 feature stack, even if it was not accepted on the earlier benchmark.
+- Data window: Same as iteration 38.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 38.
+- LightGBM config: Single pooled `LGBMRegressor` with the best raw Optuna parameters from iteration 34: `learning_rate=0.011719612493324991`, `n_estimators=400`, `num_leaves=104`, `min_child_samples=102`, `subsample=0.8893860711323764`, `colsample_bytree=0.9911958047986411`, `reg_lambda=3.644791535514301`, `min_split_gain=0.25056023182996895`, followed by the same bracket-aware nested OOF logistic calibration.
+- Mean Brier: 0.167566.
+- Fold scores: 2021=0.180643, 2022=0.186684, 2023=0.178996, 2024=0.157920, 2025=0.133585.
+- Artifacts: `artifacts/iteration_41_iteration_38_optuna_params/validation_summary.json`.
+- Notes: This candidate lowers the average Brier materially versus iteration 38, but it improves only 2021, 2022, and 2025 while regressing on 2023 and 2024. The Optuna parameterization remains complementary but not robust enough as a replacement, so it is rejected.
+- Next step: Blend the iteration 38 baseline regressor and this Optuna-parameterized regressor at the raw-margin level before calibration.
