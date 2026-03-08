@@ -622,3 +622,16 @@
 - Artifacts: `artifacts/iteration_47_optuna_women_params_on_iteration_44/validation_summary.json`.
 - Notes: The search did not find any accepted trial, and the best raw trial exactly matched the existing women-side parameterization from iteration 44. That strongly suggests the current women branch is already near the best point within this search space, so the women-side tuning path is exhausted for now.
 - Next step: Move the same direct search logic to the men branch, where the current accepted model is still using the older baseline parameterization rather than a composition-specific optimum.
+
+### 2026-03-08 20:23 UTC - Optuna Search For Men Params On Iteration 44
+
+- Hypothesis: The iteration 44 men branch still uses the older baseline parameterization, so a 20-trial LightGBM search on the men branch alone may improve the combined model while holding the accepted women-side tuned regressor fixed.
+- Data window: Same as iteration 44.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 44.
+- LightGBM config: Women are fixed to the accepted tuned regressor from iteration 44. Men use a 20-trial Optuna search over pooled `LGBMRegressor` params with `n_estimators=400` frozen and no early stopping, followed by the same nested OOF bracket-aware logistic calibrator.
+- Mean Brier: No accepted trial. Best raw mean Brier 0.167159.
+- Fold scores: Best raw trial 2021=0.185361, 2022=0.185693, 2023=0.174391, 2024=0.154278, 2025=0.136072.
+- Artifacts: `artifacts/iteration_48_optuna_men_params_on_iteration_44/validation_summary.json`.
+- Notes: The search found a modestly better raw mean than iteration 44, but the best trial improved only 2022 and 2024 while regressing on 2021, 2023, and 2025. This rules out simple men-side parameter tuning as the next robust upgrade.
+- Next step: Return to quality-feature exploration, where the prior accepted improvements actually came from, and test a materially new additive quality view rather than more parameter-only changes.
