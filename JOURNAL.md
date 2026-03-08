@@ -596,3 +596,16 @@
 - Artifacts: `artifacts/iteration_45_division_specific_calibration/validation_summary.json`.
 - Notes: This candidate lowers the average Brier versus iteration 44 but improves only 2021 and 2024, while regressing on 2022, 2023, and 2025. It fails the 4-of-5 robustness rule and is rejected.
 - Next step: Keep the accepted division-specific margin composition and test whether a single pooled calibrator with explicit division-aware calibration features can capture the same upside more robustly.
+
+### 2026-03-08 20:18 UTC - Division-Aware Calibration Matrix On Iteration 44
+
+- Hypothesis: The accepted division-specific raw-margin composition may need only a richer pooled calibration matrix, not separate calibrators, with division-awareness injected directly through calibration features and interactions.
+- Data window: Same as iteration 44.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 44.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 44. The probability mapping is changed to a nested OOF pooled logistic calibrator with extra division-aware calibration terms: `men_women`, `predicted_margin x men_women`, `possible_round x men_women`, and `delta_seed_number x men_women`.
+- Mean Brier: 0.166514.
+- Fold scores: 2021=0.179715, 2022=0.190517, 2023=0.176952, 2024=0.150380, 2025=0.135005.
+- Artifacts: `artifacts/iteration_46_division_aware_calibration_matrix/validation_summary.json`.
+- Notes: This candidate lowers the average Brier versus iteration 44 but improves only 2021 and 2024, while regressing on 2022, 2023, and 2025. It fails the 4-of-5 robustness rule and is rejected.
+- Next step: Shift away from calibration-only changes and test raw-margin feature or model-composition ideas that can improve the weaker men's folds without giving back the women-side gains from iteration 44.
