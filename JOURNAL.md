@@ -349,3 +349,42 @@
 - Artifacts: `artifacts/iteration_26_pooled_selection_sunday_bracket_calibration/validation_summary.json`.
 - Notes: This candidate improves the mean Brier and 4 of 5 folds versus iteration 24, missing only 2022. It is accepted as the new current best model and strongly suggests the missing value from these previous-winner notebooks is bracket-aware probability mapping more than extra raw team features.
 - Next step: Keep iteration 26 as the active benchmark and only revisit the GOTO path after adding external progression-prior data locally.
+
+### 2026-03-08 14:58 UTC - Mike Form and Matchup Priors on Top of Iteration 26
+
+- Hypothesis: Mike Kim's short-horizon form block and head-to-head Laplace matchup priors can improve the current bracket-aware model by adding late-season and opponent-specific information not captured by the current bracket calibration.
+- Data window: Same as iteration 26, using same-season regular-season compact results to build `WinRatio14d`, away win rate, and Laplace-smoothed head-to-head matchup priors.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 26 features plus `low/high/delta` late-season win ratio, `low/high/delta` away win rate, `h2h_meetings`, and `h2h_laplace_win_pct`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 26.
+- Mean Brier: 0.174070.
+- Fold scores: 2021=0.191289, 2022=0.195768, 2023=0.180154, 2024=0.161926, 2025=0.141214.
+- Artifacts: `artifacts/iteration_27_mike_form_matchup_priors/validation_summary.json`.
+- Notes: This block only improves 2023 versus the accepted benchmark from iteration 26 and regresses the other four folds. The late-season and matchup-prior features do not transfer cleanly on top of the current bracket-aware model, so this candidate is rejected.
+- Next step: Test Mike's seeded-team-focused quality construction separately, since that is the most structurally different feature from our current setup.
+
+### 2026-03-08 14:58 UTC - Mike Seeded-Team-Focused Quality
+
+- Hypothesis: Mike Kim's seeded-team-focused same-season quality estimate, which concentrates regular-season quality fitting on seeded teams plus teams that beat them, can outperform the current bracket-aware model by denoising team-strength estimation near tournament-relevant opponents.
+- Data window: Same as iteration 26, using same-season regular-season compact results and same-season tournament seeds to define the quality-fit population for each season and division.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 26 features plus `low_mike_quality`, `high_mike_quality`, and `delta_mike_quality`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 26.
+- Mean Brier: 0.170581.
+- Fold scores: 2021=0.186010, 2022=0.193032, 2023=0.176028, 2024=0.159258, 2025=0.138575.
+- Artifacts: `artifacts/iteration_28_mike_filtered_quality/validation_summary.json`.
+- Notes: This candidate improves the mean Brier and all 5 folds versus iteration 26. It is accepted as the new current best model and indicates that Mike's filtered same-season quality construction transfers much better than his late-season form and head-to-head prior block.
+- Next step: Test whether combining the winning filtered-quality feature with the rejected short-horizon features helps or merely reintroduces noise.
+
+### 2026-03-08 14:58 UTC - Combined Portable Mike Features
+
+- Hypothesis: The full portable Mike Kim feature set may work best jointly, with filtered quality capturing tournament-relevant strength while late-season form and matchup priors provide useful local adjustments.
+- Data window: Same as iterations 27 and 28.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 26 features plus the iteration 27 form and matchup-prior block and the iteration 28 filtered-quality block.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iterations 26 through 28.
+- Mean Brier: 0.170950.
+- Fold scores: 2021=0.187584, 2022=0.191036, 2023=0.177799, 2024=0.160381, 2025=0.137948.
+- Artifacts: `artifacts/iteration_29_mike_combined/validation_summary.json`.
+- Notes: The combined candidate remains better than iteration 26 on average, but it is slightly worse than the new accepted benchmark from iteration 28 and improves only 2022 and 2025 relative to that benchmark. The notebook's transferable value here is concentrated in filtered quality, not in the full Mike feature block, so the combined candidate is rejected.
+- Next step: Keep iteration 28 as the active benchmark and mine other winner notebooks for similarly targeted strength-estimation ideas rather than broad feature dumps.

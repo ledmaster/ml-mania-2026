@@ -1,96 +1,53 @@
-# Previous-Winner Translation Checklist
+# Mike Kim Notebook Checklist
 
-Sources:
-- `resources/ncaa2025-3th-place-solution.ipynb`
-- `resources/goto-conversion-winning-solution.ipynb`
-- `resources/updated-goto-conversion-winning-solution.ipynb`
+Source:
+- `resources/4th-place-gold-medal-solution-mike-kim.ipynb`
 
-What these notebooks actually add:
-- The GOTO notebook is an external-prior solution. It converts tournament progression probabilities into head-to-head win probabilities with a favourite-longshot correction.
-- The third-place notebook is mostly a thin layer on top of GOTO. Its main extra idea is bracket-aware round logic plus manual medal-risk overrides.
-- The portable ideas for our LightGBM pipeline are therefore:
-  - bracket-geometry features from seeds and slots
-  - tournament-eligibility flags for Stage 2 rows
-  - external progression priors as features or blend ingredients
-  - favourite-longshot style probability correction through a learned mapping
+What looks portable to this repo:
+- late-season form from the last two weeks of regular-season play
+- same-season head-to-head Laplace-smoothed matchup priors
+- away-performance summaries
+- Mike's seeded-team-focused regular-season quality estimate
+
+What does not transfer cleanly:
+- `SVC`, `KNN`, `XGBoost`, and non-LightGBM model stacking
+- leaf-index text calibration built from XGBoost trees
+- submission-time filtering to only seeded teams plus `0.5` for all others as the primary solution
 
 Acceptance rule for any candidate:
 - Must lower mean validation Brier over the current accepted model.
 - Must improve at least 4 of the 5 walk-forward folds: 2021, 2022, 2023, 2024, 2025.
 
 Current benchmark to beat:
-- `scripts/train_iteration_26_pooled_selection_sunday_bracket_calibration.py`
-- Mean Brier `0.173684`
+- `scripts/train_iteration_28_mike_filtered_quality.py`
+- Mean Brier `0.170581`
 
-Current local constraint:
-- The repo does not currently contain local `538` forecast files or GOTO probability matrices.
-- So bracket-feature ideas can be run now.
-- External-prior ideas are valid, but blocked until we add the source data locally.
-- Historical validation rows are tournament games only, so tournament-eligibility flags are constant in fold evaluation and cannot be measured as a standalone improvement.
+Experiments to run now:
 
-## Run Now With Local Data
+- [x] Add Mike-style late-season form, away-performance, and Laplace matchup priors to iteration 26.
+Result: Rejected in iteration 27. Mean Brier `0.174070`; improved `1/5` folds versus iteration 26.
+Goal: test whether `WinRatio14d`, away win rate, and current-season head-to-head priors improve the current bracket-aware margin-regression pipeline.
 
-- [x] Add bracket-path features from current-season tournament seeds.
-Result: Accepted in iteration 24. Mean Brier `0.179351`; improved `4/5` folds versus iteration 21.
-Goal: translate the `get_roundOfMatch` logic into LightGBM features such as `possible_round`, `same_region_flag`, `final_four_pair_flag`, `title_game_pair_flag`, `first_four_pair_flag`, and `seed_slot_distance`.
+- [x] Add Mike's seeded-team-focused regular-season quality estimate to iteration 26.
+Result: Accepted in iteration 28. Mean Brier `0.170581`; improved `5/5` folds versus iteration 26.
+Goal: test whether his filtered same-season quality construction beats our broader quality attempts when paired with the current bracket-aware model.
 
-- [x] Add seed decomposition features instead of only numeric seed.
-Result: Included in iteration 24 with `seed_region`, `seed_number`, `shared_seed_line_flag`, opening-slot structure, and play-in flags.
-Goal: use `Seed` string structure directly via `seed_region`, `seed_number`, `shared_seed_line_flag`, `same_seed_number_flag`, and `play_in_seed_flag`.
+- [x] Combine the portable Mike features on top of iteration 26.
+Result: Rejected in iteration 29 versus the new benchmark from iteration 28. Mean Brier `0.170950`; improved `2/5` folds.
+Goal: test whether the notebook's value comes from the interaction of short-term form, matchup priors, and filtered quality rather than any single feature family.
 
-- [x] Add Stage 2 tournament-eligibility flags for all matchup rows.
-Result: Not separately testable under the current tournament-only validation, because historical labeled rows all have both teams seeded. Keep this for future submission-building work rather than validation-driven model selection.
-Goal: port the third-place notebook's `get_tourneyFlag` concept into features like `both_seeded_flag`, `exactly_one_seeded_flag`, `neither_seeded_flag`, and `possible_tourney_round`.
+Ideas intentionally skipped for now:
 
-- [x] Add seed-path interaction features on top of iteration 21.
-Result: Rejected in iteration 25. Mean Brier `0.179691`; improved `2/5` folds versus iteration 24.
-Goal: let the current accepted margin-regression model condition on bracket structure using interactions such as `possible_round x seed_diff`, `same_region_flag x seed_diff`, and `possible_round x predicted_margin`.
+- [ ] Do not port non-LightGBM auxiliary models from the notebook.
+Reason: this repo is LightGBM-only.
 
-- [x] Add a seeded-only calibration layer and compare it with global calibration.
-Result: Accepted in iteration 26 as a bracket-aware calibration layer. Mean Brier `0.173684`; improved `4/5` folds versus iteration 24.
-Goal: the GOTO and third-place notebooks are purely tournament-structured; test whether seeded matchups need a different learned probability map than the full Stage 2 universe.
+- [ ] Do not port XGBoost leaf-text calibration directly.
+Reason: the notebook's leaf-TF-IDF logistic stack depends on XGBoost and a different validation setup.
 
-- [x] Add play-in-aware seed features without optimizing play-ins directly.
-Result: Included in iteration 24 with low/high/either/both play-in flags and shared-seed-line structure.
-Goal: capture whether a seeded team is a shared play-in seed or a stable single seed while preserving the rule that play-ins are not worth direct optimization effort.
+- [ ] Do not port the submission rule that sets all non-seeded matchups to `0.5` as the main model.
+Reason: our evaluation workflow is model-first and covers the full Stage 2 matchup universe.
 
-- [x] Compare a bracket-aware variant of iteration 21 against the current benchmark.
-Result: Iteration 24 answered yes. Bracket structure alone improved `4/5` folds versus iteration 21, and iteration 26 improved further with bracket-aware calibration.
-Goal: answer whether the missing signal from these notebooks is mainly bracket structure rather than raw team strength.
-
-## Blocked Until External Priors Are Added Locally
-
-- [ ] Add historical 538 or GOTO-style tournament progression probabilities as team-level same-season features.
-Goal: bring in `rd2_win`, `rd3_win`, `rd4_win`, `rd5_win`, `rd6_win`, and title probabilities as model inputs once the historical files exist locally.
-
-- [ ] Derive round-conditional head-to-head probabilities from progression priors.
-Goal: reproduce the GOTO notebook's core transformation:
-  conditional round win rates from progression tables, then convert them into matchup probabilities that sum to `1`.
-
-- [ ] Test favourite-longshot correction as an external-prior feature family.
-Goal: compare raw multiplicative conversion versus GOTO-style corrected conversion as features or blend components.
-
-- [ ] Blend iteration 21 with an external progression-prior model.
-Goal: treat the GOTO submission as an ingredient, not a replacement, and test whether a simple weighted blend improves robustly under our 5-fold rule.
-
-- [ ] Build a submission-week external-prior refresh path.
-Goal: if late 2026 betting-implied or published progression tables become available, rerun the best prior-based candidate without changing the core validation protocol.
-
-## Likely Low Value Or Out Of Scope
-
-- [ ] Do not port manual medal-risk overrides from the third-place notebook.
-Reason: those are submission-only bets, not validation-stable model improvements, and they do not fit our 4-of-5-fold acceptance rule.
-
-- [ ] Do not hard-set matchup probabilities to `0` or `1` based on bracket beliefs.
-Reason: this is the same manual-risk idea in another form and is not appropriate for model selection.
-
-- [ ] Do not treat the GOTO notebook as a pure replacement for our pipeline unless we add the missing external data and it wins validation.
-Reason: the notebook depends on external progression matrices that are not in the repo today.
-
-## Execution Order
-
-1. Add bracket-path and tournament-eligibility features using only local seeds and slots.
-2. Re-test iteration 21 with those bracket features before touching any blocked external-prior work.
-3. If local bracket features help, test seeded-only calibration on top of that stronger bracket-aware model.
-4. Separately, add historical external progression tables to the repo if we decide to pursue the GOTO ingredient path.
-5. Only after the external priors exist locally, test conversion-based features and blends against the same benchmark.
+Execution order:
+1. Add the short-horizon form and matchup-prior block to the current best model.
+2. Test the filtered quality feature family separately.
+3. Run the combined variant only if the single-family runs remain interpretable.
