@@ -310,3 +310,42 @@
 - Artifacts: `artifacts/iteration_23_pooled_selection_sunday_smooth_blend/validation_summary.json`.
 - Notes: The blend slightly beats iteration 21 on average, but it improves only 2023 and 2025 versus the new accepted benchmark while regressing on 2021, 2022, and 2024. It is rejected under the 4-of-5-fold rule even though it has the best pooled average Brier so far.
 - Next step: Keep iteration 21 as the active benchmark and revisit only feature families or blends that have a plausible path to repairing the weak 2021 fold instead of merely lowering the mean.
+
+### 2026-03-08 14:39 UTC - Bracket Geometry and Seed Structure on Iteration 21
+
+- Hypothesis: The third-place and GOTO notebooks may be contributing mostly bracket geometry rather than raw team priors, so adding seed-path and slot-derived structure to the accepted pooled margin-regression model can improve robustness across folds.
+- Data window: Same as iteration 21, using pooled current-season selected-stat and current-season seed features, plus same-season slot-graph-derived bracket structure from `MNCAATourneySlots.csv` and `WNCAATourneySlots.csv`.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 21 features plus `seed_number`, `seed_region_code`, `same_region_flag`, `same_final_four_side_flag`, play-in flags, opening-slot indices, opening-slot gap, shared seed-line flag, first-weekend and regional-quadrant flags, and `possible_round` with per-round indicator flags.
+- LightGBM config: Same pooled `LGBMRegressor` as iteration 21 with `objective=regression`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=100`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=5.0`, `random_state=7`, followed by the same nested OOF logistic calibration from predicted margin to win probability.
+- Mean Brier: 0.179351.
+- Fold scores: 2021=0.197517, 2022=0.189263, 2023=0.188750, 2024=0.170246, 2025=0.150981.
+- Artifacts: `artifacts/iteration_24_pooled_selection_sunday_bracket_features/validation_summary.json`.
+- Notes: This candidate improves the mean Brier and 4 of 5 folds versus iteration 21, missing only 2021. Bracket geometry by itself is enough to clear the project acceptance gate and becomes the new current best model.
+- Next step: Test whether explicit bracket interaction terms can beat this stronger bracket-aware benchmark.
+
+### 2026-03-08 14:39 UTC - Bracket Interaction Features on Top of Iteration 24
+
+- Hypothesis: Once the bracket geometry is present, explicit round-by-seed interaction terms can expose additional signal that LightGBM may not recover cleanly from the raw bracket features alone.
+- Data window: Same as iteration 24.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 24 features plus `possible_round x delta_seed_number`, `same_region_flag x delta_seed_number`, `same_final_four_side_flag x delta_seed_number`, `opening_slot_gap x delta_seed_number`, and related round-interaction terms.
+- LightGBM config: Same pooled `LGBMRegressor` and same nested OOF logistic margin-to-probability calibration as iteration 24.
+- Mean Brier: 0.179691.
+- Fold scores: 2021=0.198191, 2022=0.188326, 2023=0.189396, 2024=0.171869, 2025=0.150672.
+- Artifacts: `artifacts/iteration_25_pooled_selection_sunday_bracket_interactions/validation_summary.json`.
+- Notes: The interaction block lowers the average slightly versus iteration 21, but it does not beat the stronger iteration 24 benchmark and improves only 2 of 5 folds relative to iteration 24. The extra interaction terms are rejected as unnecessary noise in this setup.
+- Next step: Move the bracket logic into the calibration layer instead of adding more direct interaction features to the regressor.
+
+### 2026-03-08 14:39 UTC - Bracket-Aware Calibration on the Bracket Feature Model
+
+- Hypothesis: The GOTO and third-place notebooks are fundamentally tournament-structured, so the remaining gain may come from a probability map that conditions on bracket context rather than from more raw model features.
+- Data window: Same as iteration 24, using the same pooled bracket-aware feature table.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 25 for the regressor, but the learned probability map uses predicted margin plus bracket context from `possible_round`, `delta_seed_number`, `same_region_flag`, `any_play_in_flag`, and their interactions with predicted margin.
+- LightGBM config: Same pooled `LGBMRegressor` as iterations 24 and 25. Probability calibration changes from one-dimensional nested OOF logistic on predicted margin alone to nested OOF logistic on predicted margin plus bracket context.
+- Mean Brier: 0.173684.
+- Fold scores: 2021=0.190831, 2022=0.195243, 2023=0.182202, 2024=0.161519, 2025=0.138626.
+- Artifacts: `artifacts/iteration_26_pooled_selection_sunday_bracket_calibration/validation_summary.json`.
+- Notes: This candidate improves the mean Brier and 4 of 5 folds versus iteration 24, missing only 2022. It is accepted as the new current best model and strongly suggests the missing value from these previous-winner notebooks is bracket-aware probability mapping more than extra raw team features.
+- Next step: Keep iteration 26 as the active benchmark and only revisit the GOTO path after adding external progression-prior data locally.
