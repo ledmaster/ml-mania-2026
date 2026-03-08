@@ -648,3 +648,16 @@
 - Artifacts: `artifacts/iteration_49_seed_closure_quality/validation_summary.json`.
 - Notes: This candidate improves 2021 and 2025 versus iteration 44 but regresses on 2022, 2023, and 2024. The broader seeded-closure graph is directionally interesting, but the uncapped version is not robust enough and is rejected.
 - Next step: Keep the expanded relevance graph idea and combine it with the capped-margin stabilization that already helped in iteration 38.
+
+### 2026-03-08 20:34 UTC - Add Capped Two-Hop Seed-Closure Quality To Iteration 44
+
+- Hypothesis: The broader seeded-closure graph from iteration 49 may need the same margin-cap stabilization that already proved complementary in iteration 38, so the right test is the expanded relevance graph with capped margins inside the latent-quality solve.
+- Data window: Same as iteration 44.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 44 features plus `low_capped_seed_closure_quality`, `high_capped_seed_closure_quality`, and `delta_capped_seed_closure_quality`, where the quality solve uses two-hop seeded closure and clips regular-season margins to `[-15, 15]`.
+- LightGBM config: Same division-specific `LGBMRegressor` setup and same nested OOF bracket-aware logistic calibration as iteration 44.
+- Mean Brier: 0.167455.
+- Fold scores: 2021=0.181991, 2022=0.189030, 2023=0.176805, 2024=0.154935, 2025=0.134516.
+- Artifacts: `artifacts/iteration_50_capped_seed_closure_quality/validation_summary.json`.
+- Notes: This is the strongest structural-quality variant after iteration 44 so far, improving 2021, 2022, and 2025, but it still regresses on 2023 and 2024 and therefore fails the 4-of-5 rule. The graph-expansion idea remains plausible, but it now looks like the remaining issue is stability of the latent solve rather than relevance coverage alone.
+- Next step: Test a stabilized latent-quality variant, likely with ridge-style shrinkage, instead of continuing to broaden the graph.
