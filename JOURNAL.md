@@ -674,3 +674,16 @@
 - Artifacts: `artifacts/iteration_51_ridge_capped_seed_closure_quality/validation_summary.json`.
 - Notes: This candidate improves 2021 and 2025 but regresses on 2022, 2023, and 2024, landing further from acceptance than iteration 50. Ridge shrinkage did not salvage the expanded seeded-closure graph, so that branch is rejected for now.
 - Next step: Test ridge stabilization on the original one-hop capped quality view instead of on the broader seeded-closure graph.
+
+### 2026-03-08 20:41 UTC - Add Ridge-Stabilized Capped Quality To Iteration 44
+
+- Hypothesis: The accepted capped-quality add-on from iteration 38 may still have a useful complementary variant if the same one-hop filtered graph is solved with ridge shrinkage, producing a smoother second strength view without changing the underlying tournament-focused relevance set.
+- Data window: Same as iteration 44.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 44 features plus `low_ridge_capped_quality`, `high_ridge_capped_quality`, and `delta_ridge_capped_quality`, using the original one-hop filtered graph, capped margins, and `ridge_lambda=1.0`.
+- LightGBM config: Same division-specific `LGBMRegressor` setup and same nested OOF bracket-aware logistic calibration as iteration 44.
+- Mean Brier: 0.167805.
+- Fold scores: 2021=0.182972, 2022=0.189224, 2023=0.175073, 2024=0.156781, 2025=0.134974.
+- Artifacts: `artifacts/iteration_52_ridge_capped_quality/validation_summary.json`.
+- Notes: This candidate improves 2021 and 2022 versus iteration 44 but regresses on 2023, 2024, and 2025. The result confirms that additive quality variants are no longer a strong enough standalone branch, so further progress is more likely to come from model composition than from another isolated quality view.
+- Next step: Treat the strongest near-miss, iteration 50, as a complementary model and test a conservative raw-margin blend with iteration 44.
