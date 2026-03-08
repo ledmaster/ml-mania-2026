@@ -609,3 +609,16 @@
 - Artifacts: `artifacts/iteration_46_division_aware_calibration_matrix/validation_summary.json`.
 - Notes: This candidate lowers the average Brier versus iteration 44 but improves only 2021 and 2024, while regressing on 2022, 2023, and 2025. It fails the 4-of-5 robustness rule and is rejected.
 - Next step: Shift away from calibration-only changes and test raw-margin feature or model-composition ideas that can improve the weaker men's folds without giving back the women-side gains from iteration 44.
+
+### 2026-03-08 20:16 UTC - Optuna Search For Women Params On Iteration 44
+
+- Hypothesis: Iteration 44's only fold-level miss versus iteration 38 is 2024, and that regression comes mostly from the women-side tuned regressor, so a 20-trial LightGBM search on the women branch alone may recover 2024 without sacrificing the other four accepted gains.
+- Data window: Same as iteration 44.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 44.
+- LightGBM config: Men are fixed to the accepted iteration 38 regressor. Women use a 20-trial Optuna search over pooled `LGBMRegressor` params with `n_estimators=400` frozen and no early stopping, followed by the same nested OOF bracket-aware logistic calibrator.
+- Mean Brier: No accepted trial. Best raw mean Brier 0.167112.
+- Fold scores: Best raw trial reproduces the iteration 44 benchmark: 2021=0.183228, 2022=0.189536, 2023=0.173191, 2024=0.154749, 2025=0.134857.
+- Artifacts: `artifacts/iteration_47_optuna_women_params_on_iteration_44/validation_summary.json`.
+- Notes: The search did not find any accepted trial, and the best raw trial exactly matched the existing women-side parameterization from iteration 44. That strongly suggests the current women branch is already near the best point within this search space, so the women-side tuning path is exhausted for now.
+- Next step: Move the same direct search logic to the men branch, where the current accepted model is still using the older baseline parameterization rather than a composition-specific optimum.
