@@ -62,6 +62,7 @@ def solve_filtered_quality_for_season(
     margin_cap: float | None = None,
     use_recency_weights: bool = False,
     relevance_hops: int = 1,
+    ridge_lambda: float = 0.0,
 ) -> pl.DataFrame:
     winner_team_ids = season_results["WTeamID"].to_numpy()
     loser_team_ids = season_results["LTeamID"].to_numpy()
@@ -134,10 +135,24 @@ def solve_filtered_quality_for_season(
         ([1.0], ([0], [team_index[QUALITY_BUCKET_TEAM_ID]])),
         shape=(1, team_count),
     )
+    solve_matrix_blocks = [weighted_design_matrix, bucket_anchor]
+    solve_targets = [weighted_margins, np.array([0.0], dtype=np.float64)]
+
+    if ridge_lambda > 0.0 and team_count > 1:
+        ridge_value = float(np.sqrt(ridge_lambda))
+        ridge_row_indices = np.arange(team_count - 1, dtype=np.int64)
+        ridge_column_indices = np.arange(1, team_count, dtype=np.int64)
+        ridge_values = np.full(team_count - 1, ridge_value, dtype=np.float64)
+        ridge_penalty = sparse.csr_matrix(
+            (ridge_values, (ridge_row_indices, ridge_column_indices)),
+            shape=(team_count - 1, team_count),
+        )
+        solve_matrix_blocks.append(ridge_penalty)
+        solve_targets.append(np.zeros(team_count - 1, dtype=np.float64))
 
     solution = lsqr(
-        sparse.vstack([weighted_design_matrix, bucket_anchor], format="csr"),
-        np.concatenate([weighted_margins, np.array([0.0], dtype=np.float64)]),
+        sparse.vstack(solve_matrix_blocks, format="csr"),
+        np.concatenate(solve_targets),
         atol=1e-8,
         btol=1e-8,
     )[0]
@@ -162,6 +177,7 @@ def build_filtered_quality_features(
     margin_cap: float | None = None,
     use_recency_weights: bool = False,
     relevance_hops: int = 1,
+    ridge_lambda: float = 0.0,
 ) -> pl.DataFrame:
     regular_season_results = (
         pl.read_csv(regular_season_compact_path(config))
@@ -199,6 +215,7 @@ def build_filtered_quality_features(
                 margin_cap=margin_cap,
                 use_recency_weights=use_recency_weights,
                 relevance_hops=relevance_hops,
+                ridge_lambda=ridge_lambda,
             )
         )
 
@@ -222,6 +239,7 @@ def build_pooled_filtered_quality_features(
     margin_cap: float | None = None,
     use_recency_weights: bool = False,
     relevance_hops: int = 1,
+    ridge_lambda: float = 0.0,
 ) -> pl.DataFrame:
     return pl.concat(
         [
@@ -231,6 +249,7 @@ def build_pooled_filtered_quality_features(
                 margin_cap=margin_cap,
                 use_recency_weights=use_recency_weights,
                 relevance_hops=relevance_hops,
+                ridge_lambda=ridge_lambda,
             )
             for config in baseline.DIVISION_CONFIGS
         ],
