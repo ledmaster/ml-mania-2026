@@ -557,3 +557,16 @@
 - Artifacts: `artifacts/iteration_42_iteration_38_optuna_blend/validation_summary.json`.
 - Notes: This blend lowers the average Brier versus iteration 38, but it still improves only 2021, 2022, and 2025 while regressing on 2023 and 2024. The composition idea remains promising, but this weight is still too aggressive toward the tuned model, so the candidate is rejected.
 - Next step: Try a more conservative blend weight that keeps the accepted baseline closer to the center of the final raw-margin prediction.
+
+### 2026-03-08 16:14 UTC - Conservative Margin Blend With Tuned Regressor
+
+- Hypothesis: A smaller tuned-model contribution may keep the accepted iteration 38 fold stability while still capturing part of the Optuna model's upside in 2021, 2022, and 2025.
+- Data window: Same as iteration 38.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 38.
+- LightGBM config: Two pooled `LGBMRegressor` models on the iteration 38 feature table. Raw margins are blended `0.80` accepted baseline and `0.20` tuned Optuna regressor, then mapped to probabilities with the same bracket-aware nested OOF logistic calibrator.
+- Mean Brier: 0.167883.
+- Fold scores: 2021=0.185551, 2022=0.189449, 2023=0.174438, 2024=0.154701, 2025=0.135274.
+- Artifacts: `artifacts/iteration_43_iteration_38_optuna_blend_conservative/validation_summary.json`.
+- Notes: The more conservative blend still improves only 2021, 2022, and 2025 versus iteration 38 while regressing on 2023 and 2024. The global blend path is not fixing the same fold pair, so this candidate is rejected.
+- Next step: Move to division-specific composition, since the tuned model appears materially more useful for women than for men on the current feature stack.
