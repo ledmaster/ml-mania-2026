@@ -479,3 +479,16 @@
 - Artifacts: `artifacts/iteration_36_capped_margin_quality/validation_summary.json`.
 - Notes: This candidate lowers the average Brier versus iteration 32 and improves 2021, 2022, and 2024, but it regresses on 2023 and 2025. It still fails the 4-of-5-fold rule, so it is rejected.
 - Next step: Combine recency weighting and margin capping to test whether the two partial gains are complementary.
+
+### 2026-03-08 15:47 UTC - Recency-Weighted And Capped Filtered Quality
+
+- Hypothesis: Recency weighting and margin capping may be complementary inside the filtered quality solve, producing a stronger tournament-oriented strength estimate than either modification alone.
+- Data window: Same as iteration 32, using same-season regular-season compact results and same-season tournament seeds, with game weights increasing linearly from `0.5` to `1.5` by `DayNum` and score margins clipped to `[-15, 15]`.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 26 features plus `low_recency_capped_quality`, `high_recency_capped_quality`, and `delta_recency_capped_quality`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 32.
+- Mean Brier: 0.169482.
+- Fold scores: 2021=0.185385, 2022=0.189119, 2023=0.178748, 2024=0.159206, 2025=0.134954.
+- Artifacts: `artifacts/iteration_37_recency_capped_quality/validation_summary.json`.
+- Notes: This combined replacement improves 2021, 2022, and 2025 versus iteration 32, but it regresses on 2023 and 2024 and also misses the benchmark average. The recency and capping signals appear complementary to the current best, but not strong enough to replace it directly, so this candidate is rejected.
+- Next step: Keep the current Vilnius quality and test alternative quality views as additive features instead of replacement features.
