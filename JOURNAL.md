@@ -388,3 +388,55 @@
 - Artifacts: `artifacts/iteration_29_mike_combined/validation_summary.json`.
 - Notes: The combined candidate remains better than iteration 26 on average, but it is slightly worse than the new accepted benchmark from iteration 28 and improves only 2022 and 2025 relative to that benchmark. The notebook's transferable value here is concentrated in filtered quality, not in the full Mike feature block, so the combined candidate is rejected.
 - Next step: Keep iteration 28 as the active benchmark and mine other winner notebooks for similarly targeted strength-estimation ideas rather than broad feature dumps.
+
+### 2026-03-08 15:11 UTC - Vilnius Spline Calibration on Iteration 28
+
+- Hypothesis: The Vilnius notebook's one-dimensional spline from predicted point spread to win probability may outperform the current bracket-aware logistic calibration even when the regressor and feature stack stay fixed.
+- Data window: Same as iteration 28, using the current pooled Selection Sunday feature table with bracket features and Mike filtered quality.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 28.
+- LightGBM config: Same pooled `LGBMRegressor` as iteration 28. Probability calibration changes from nested OOF logistic on predicted margin plus bracket context to nested OOF spline calibration on predicted margin only with clipping at `[-25, 25]`.
+- Mean Brier: 0.173795.
+- Fold scores: 2021=0.193149, 2022=0.188645, 2023=0.174147, 2024=0.164345, 2025=0.148687.
+- Artifacts: `artifacts/iteration_30_vilnius_spline_calibration/validation_summary.json`.
+- Notes: The spline map improves only 2022 and 2023 versus the accepted benchmark from iteration 28 and loses clearly on average. The Vilnius calibration idea does not beat the stronger bracket-aware logistic map in this repo, so this candidate is rejected.
+- Next step: Test the notebook's exact Elo variant separately, since the remaining transferable value may be in same-season team-strength features rather than the probability map.
+
+### 2026-03-08 15:11 UTC - Vilnius High-K Elo on Iteration 28
+
+- Hypothesis: The Vilnius notebook's same-season Elo recipe with `base_elo=1000`, `k_factor=100`, and no location adjustment may add useful volatility-aware strength signal beyond the current bracket-aware model.
+- Data window: Same as iteration 28, using same-season regular-season compact results to build end-of-season Elo ratings for each division.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 28 features plus `low_vilnius_elo`, `high_vilnius_elo`, and `delta_vilnius_elo`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 28.
+- Mean Brier: 0.170745.
+- Fold scores: 2021=0.187647, 2022=0.191219, 2023=0.176929, 2024=0.161085, 2025=0.136846.
+- Artifacts: `artifacts/iteration_31_vilnius_elo/validation_summary.json`.
+- Notes: This Elo block improves only 2022 and 2025 versus iteration 28 and is still slightly worse on average. The notebook's more aggressive Elo update rule is not enough to clear the acceptance rule here, so this candidate is rejected.
+- Next step: Test the Vilnius filtered-quality analogue, which is the notebook's strongest remaining same-season strength-estimation idea.
+
+### 2026-03-08 15:11 UTC - Vilnius Filtered Quality
+
+- Hypothesis: The Vilnius notebook's filtered same-season quality fit on seeded teams plus upset winners, without the Mike ridge penalty, may estimate tournament-relevant strength more cleanly than the accepted Mike filtered quality feature.
+- Data window: Same as iteration 28, using same-season regular-season compact results and same-season tournament seeds to define the filtered fit population for each season and division.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 26 features plus `low_vilnius_quality`, `high_vilnius_quality`, and `delta_vilnius_quality`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 28.
+- Mean Brier: 0.169282.
+- Fold scores: 2021=0.187514, 2022=0.190833, 2023=0.174253, 2024=0.157493, 2025=0.136317.
+- Artifacts: `artifacts/iteration_32_vilnius_filtered_quality/validation_summary.json`.
+- Notes: This candidate lowers the mean Brier and improves 4 of 5 folds versus the accepted benchmark from iteration 28, missing only 2021. It is accepted as the new current best model and suggests the Vilnius notebook's main transferable value here is its unregularized filtered quality fit rather than its calibration or Elo choices.
+- Next step: Test whether the notebook's narrower selected-stat subset can improve the new accepted benchmark or whether it just removes useful signal.
+
+### 2026-03-08 15:11 UTC - Vilnius Selected-Stat Pruning
+
+- Hypothesis: The Vilnius notebook's narrower detailed-stat subset may denoise the current accepted bracket-aware model by dropping the offensive- and defensive-rebound averages from the broader pooled stat block.
+- Data window: Same as iteration 32.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 28 features with `low/high/delta avg_or` and `low/high/delta avg_dr` removed.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 32.
+- Mean Brier: 0.170658.
+- Fold scores: 2021=0.186425, 2022=0.193090, 2023=0.179365, 2024=0.160595, 2025=0.133814.
+- Artifacts: `artifacts/iteration_33_vilnius_selected_stat_subset/validation_summary.json`.
+- Notes: The stat-pruned candidate improves only 2021 and 2025 versus the new benchmark from iteration 32 and loses on average. The Vilnius stat subset is too aggressive once bracket features and filtered quality are already present, so this candidate is rejected.
+- Next step: Keep iteration 32 as the active benchmark and move on to the next previous-winner notebook or to final-submission wiring when requested.
