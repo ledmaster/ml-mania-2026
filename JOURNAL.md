@@ -154,3 +154,55 @@
 - Artifacts: `artifacts/iteration_09_compact_zscores/submission.csv`, `artifacts/iteration_09_compact_zscores/validation_summary.json`, `artifacts/iteration_09_compact_zscores/men_lightgbm.joblib`, `artifacts/iteration_09_compact_zscores/women_lightgbm.joblib`.
 - Notes: This candidate improved the mean Brier versus the current best, but only improved 2023 and 2025 while regressing on 2021, 2022, and 2024. It fails the robustness rule and is rejected.
 - Next step: Apply new compact features more selectively by division rather than forcing the same block onto both men and women.
+
+### 2026-03-08 13:48 UTC - Prior-Season Team Quality
+
+- Hypothesis: A prior-season schedule-adjusted team-quality estimate, inspired by the notebook's `team_quality` feature but shifted into the next season, can strengthen preseason team-strength estimates without leakage.
+- Data window: Same as iteration 04, with compact regular-season point margins solved season-by-season into ridge-regularized team effects before shifting to the next feature season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 04 features plus `prev_team_quality` for both divisions.
+- LightGBM config: Same as iteration 04. Men use the accepted two-model ensemble with shrink `0.80`; women use the baseline model with shrink `0.80`.
+- Mean Brier: 0.191474.
+- Fold scores: 2021=0.191427, 2022=0.204080, 2023=0.216133, 2024=0.173515, 2025=0.172215.
+- Artifacts: `artifacts/iteration_12_prior_team_quality/submission.csv`, `artifacts/iteration_12_prior_team_quality/validation_summary.json`, `artifacts/iteration_12_prior_team_quality/men_lightgbm.joblib`, `artifacts/iteration_12_prior_team_quality/women_lightgbm.joblib`.
+- Notes: The candidate regressed on all 5 folds relative to the current accepted model. The notebook's same-season `team_quality` signal did not transfer into a prior-season-only feature in this setup, so the idea is rejected.
+- Next step: Keep the notebook translation narrow and test its selected-stat and calibration ideas separately.
+
+### 2026-03-08 13:49 UTC - Men Selected Detailed Stat Subset
+
+- Hypothesis: A small men-only subset of prior-season detailed box-score averages, mirroring the notebook's selected stat block, can outperform the previously rejected broad detailed-stat additions.
+- Data window: Same as iteration 04, with prior-season men detailed regular-season means for FGA, OR, DR, Blk, PF, opponent FGA, opponent Blk, and opponent PF shifted into the next feature season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 04 features plus men-only `prev_avg_fga`, `prev_avg_or`, `prev_avg_dr`, `prev_avg_blk`, `prev_avg_pf`, `prev_avg_opp_fga`, `prev_avg_opp_blk`, and `prev_avg_opp_pf`.
+- LightGBM config: Same as iteration 04. Men use the accepted two-model ensemble with shrink `0.80`; women use the baseline model with shrink `0.80`.
+- Mean Brier: 0.189105.
+- Fold scores: 2021=0.188925, 2022=0.197261, 2023=0.207568, 2024=0.176909, 2025=0.174861.
+- Artifacts: `artifacts/iteration_13_men_selected_detailed/submission.csv`, `artifacts/iteration_13_men_selected_detailed/validation_summary.json`, `artifacts/iteration_13_men_selected_detailed/men_lightgbm.joblib`, `artifacts/iteration_13_men_selected_detailed/women_lightgbm.joblib`.
+- Notes: This narrower detailed block beat the earlier broad detailed-stat experiments on average, but it still improved only 2023 and 2025 while regressing on 2021, 2022, and 2024. It fails the 4-of-5-fold rule and is rejected.
+- Next step: Test the notebook's calibration idea without changing the accepted feature set.
+
+### 2026-03-08 13:58 UTC - Nested OOF Isotonic Calibration
+
+- Hypothesis: The notebook's learned prediction-to-probability mapping can outperform fixed shrink when translated into a fold-safe nested out-of-fold isotonic calibrator by division.
+- Data window: Same as iteration 04. No feature changes.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 04.
+- LightGBM config: Same as iteration 04, but raw model probabilities are calibrated with division-specific isotonic regression fit only on nested walk-forward out-of-fold predictions from seasons before each validation season.
+- Mean Brier: 0.189099.
+- Fold scores: 2021=0.185774, 2022=0.196290, 2023=0.209424, 2024=0.178122, 2025=0.175884.
+- Artifacts: `artifacts/iteration_14_oof_isotonic_calibration/validation_summary.json`.
+- Notes: The learned calibrator improved 2022 and 2023, but regressed on 2021, 2024, and 2025 and also missed the current-best mean Brier. Fixed shrink remains the better calibration choice here, so this idea is rejected.
+- Next step: Finish the notebook-inspired queue with a richer men-only Massey summary block.
+
+### 2026-03-08 13:59 UTC - Men Massey Dispersion Features
+
+- Hypothesis: Richer men-only Massey consensus and dispersion signals can recover some of the notebook's latent-strength benefit without leaving the repo's data sources.
+- Data window: Same as iteration 04, with men-only `MMasseyOrdinals.csv` day-133 summaries extended using worst rank, median rank, rank standard deviation, rank range, and top-25 share.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 04 features plus men-only `prev_massey_worst_rank`, `prev_massey_median_rank`, `prev_massey_rank_std`, `prev_massey_rank_range`, and `prev_massey_top25_share`.
+- LightGBM config: Same as iteration 04. Men use the accepted two-model ensemble with shrink `0.80`; women use the baseline model with shrink `0.80`.
+- Mean Brier: 0.189306.
+- Fold scores: 2021=0.190184, 2022=0.196430, 2023=0.210030, 2024=0.174858, 2025=0.175026.
+- Artifacts: `artifacts/iteration_15_men_massey_dispersion/validation_summary.json`.
+- Notes: The candidate improved only 2023 and 2025 versus the current accepted model and missed the current-best mean Brier. The richer Massey block is rejected.
+- Next step: Close out the notebook-inspired queue and return to non-notebook feature searches that better match the repo's preseason constraints.
