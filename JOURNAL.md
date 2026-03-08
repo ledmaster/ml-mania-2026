@@ -492,3 +492,16 @@
 - Artifacts: `artifacts/iteration_37_recency_capped_quality/validation_summary.json`.
 - Notes: This combined replacement improves 2021, 2022, and 2025 versus iteration 32, but it regresses on 2023 and 2024 and also misses the benchmark average. The recency and capping signals appear complementary to the current best, but not strong enough to replace it directly, so this candidate is rejected.
 - Next step: Keep the current Vilnius quality and test alternative quality views as additive features instead of replacement features.
+
+### 2026-03-08 15:52 UTC - Add Capped-Margin Quality To Iteration 32
+
+- Hypothesis: The capped-margin quality view may be useful as a second same-season strength estimate even though it is not strong enough to replace the current Vilnius quality on its own, because the two quality views improve different folds and may be complementary.
+- Data window: Same as iteration 32, using same-season regular-season compact results and same-season tournament seeds, with the added quality view built from score margins clipped to `[-15, 15]`.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 32 features plus `low_capped_margin_quality`, `high_capped_margin_quality`, and `delta_capped_margin_quality`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 32.
+- Mean Brier: 0.168094.
+- Fold scores: 2021=0.186586, 2022=0.190231, 2023=0.173654, 2024=0.154136, 2025=0.135862.
+- Artifacts: `artifacts/iteration_38_vilnius_plus_capped_quality/validation_summary.json`.
+- Notes: This candidate lowers the mean Brier and improves all 5 folds versus iteration 32. It is accepted as the new current best model. The most useful follow-up from the failed replacement runs was not to swap out the existing quality feature, but to keep the baseline Vilnius quality and add the capped-margin quality as a complementary second view.
+- Next step: Stop the current search here and carry this new accepted benchmark forward before considering any further tuning or additive quality views.
