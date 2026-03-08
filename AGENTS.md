@@ -5,7 +5,7 @@
 - Goal: build machine learning models for Kaggle's March Machine Learning Mania 2026 competition.
 - The repository currently contains raw competition data in `data/` plus the local data dictionary in `data-description.md`.
 - We only care about Stage 2.
-- The solution may use pooled models, separate division models, single models, or ensembles of different model types, as long as each inclusion is justified by validation.
+- The solution must be LightGBM only, including any pooled, separate-division, single-model, or ensemble variants, and each inclusion must be justified by validation.
 - The main prediction target is the submission format shown in `data/SampleSubmissionStage2.csv`.
 - Submission rows use `ID=Season_LowerTeamID_HigherTeamID`, and `Pred` is the win probability for the lower TeamID team.
 - The competition combines both men's (`M...`) and women's (`W...`) tournaments in one submission. Keep those data flows explicit so features are not mixed accidentally.
@@ -50,16 +50,16 @@
 - Avoid target leakage. Validation splits should be season-based and should mirror the information available before the tournament starts.
 - When converting historical games into supervised rows, normalize the representation carefully so winner/loser columns do not leak directly into the target.
 - Canonicalize matchup rows to lower TeamID and higher TeamID when training submission-aligned models. Keep labels and feature orientation consistent so predictions mean `P(lower TeamID wins)`.
-- Men and women may be modeled together or separately. Pooled models, division-specific models, and hybrids are all allowed if they improve validation and preserve clear feature semantics.
-- Prioritize feature engineering and modeling that capture team strength, recent form, schedule strength, matchup deltas, seed-derived context when available, and ranking features that respect timing.
-- The final solution may be a single model or an ensemble of any model types, and every inclusion in that solution must earn its place through the mandatory 5-fold walk-forward validation.
+- Men and women may be modeled together or separately. Pooled models, division-specific models, and hybrids are all allowed if they improve validation, preserve clear feature semantics, and remain LightGBM-only.
+- Prioritize feature engineering and LightGBM modeling that capture team strength, recent form, schedule strength, matchup deltas, seed-derived context when available, and ranking features that respect timing.
+- The final solution may be a single LightGBM model or a LightGBM-only ensemble, and every inclusion in that solution must earn its place through the mandatory 5-fold walk-forward validation.
 - Submission generation must cover every possible same-division matchup required by Stage 2, not just seeded tournament teams.
 - When using external team data, map names through `MTeamSpellings.csv` or `WTeamSpellings.csv` before joining.
 
 ## Experiment Tracking
 
 - Use `JOURNAL.md` at the repository root to log experiments.
-- Log every completed run that changes features, params, model family, or ensemble composition with date, hypothesis, fold seasons, feature set summary, model configuration summary, mean Brier, fold-level Brier scores, artifact paths, and the next action.
+- Log every completed run that changes features, params, or ensemble composition with date, hypothesis, fold seasons, feature set summary, LightGBM configuration summary, mean Brier, fold-level Brier scores, artifact paths, and the next action.
 - If a run fails or is aborted, log the failure reason briefly so the same dead end is not retried blindly.
 - Prefer short, append-only journal entries over rewriting prior conclusions.
 - For routine rejected experiments, a validation summary is enough. Do not require model dumps or submission artifacts to consider the run complete.
