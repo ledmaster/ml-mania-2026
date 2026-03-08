@@ -544,3 +544,16 @@
 - Artifacts: `artifacts/iteration_41_iteration_38_optuna_params/validation_summary.json`.
 - Notes: This candidate lowers the average Brier materially versus iteration 38, but it improves only 2021, 2022, and 2025 while regressing on 2023 and 2024. The Optuna parameterization remains complementary but not robust enough as a replacement, so it is rejected.
 - Next step: Blend the iteration 38 baseline regressor and this Optuna-parameterized regressor at the raw-margin level before calibration.
+
+### 2026-03-08 16:10 UTC - Baseline-Heavy Margin Blend With Tuned Regressor
+
+- Hypothesis: The tuned Optuna regressor may be useful mainly as a complementary component rather than as a replacement, so blending its raw margin predictions with the accepted iteration 38 regressor before calibration can preserve the strong 2023 and 2024 folds while recovering the tuned model's gains in 2021, 2022, and 2025.
+- Data window: Same as iteration 38.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 38.
+- LightGBM config: Two pooled `LGBMRegressor` models on the iteration 38 feature table. Raw margins are blended `0.65` accepted baseline and `0.35` tuned Optuna regressor, then mapped to probabilities with the same bracket-aware nested OOF logistic calibrator.
+- Mean Brier: 0.167751.
+- Fold scores: 2021=0.184716, 2022=0.188875, 2023=0.175112, 2024=0.155185, 2025=0.134865.
+- Artifacts: `artifacts/iteration_42_iteration_38_optuna_blend/validation_summary.json`.
+- Notes: This blend lowers the average Brier versus iteration 38, but it still improves only 2021, 2022, and 2025 while regressing on 2023 and 2024. The composition idea remains promising, but this weight is still too aggressive toward the tuned model, so the candidate is rejected.
+- Next step: Try a more conservative blend weight that keeps the accepted baseline closer to the center of the final raw-margin prediction.
