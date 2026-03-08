@@ -89,3 +89,68 @@
 - Artifacts: `artifacts/iteration_04_men_ensemble/submission.csv`, `artifacts/iteration_04_men_ensemble/validation_summary.json`, `artifacts/iteration_04_men_ensemble/men_lightgbm.joblib`, `artifacts/iteration_04_men_ensemble/women_lightgbm.joblib`.
 - Notes: Men ensemble weights are `0.30` baseline and `0.70` smooth, followed by probability shrink `0.80` for men; women stay at shrink `0.80`. This candidate improves the mean Brier and all 5 folds over the prior accepted model, so it is accepted as the new current best. Submission format checks passed and `uvx ruff check` passed.
 - Next step: Search for a women-side ensemble or a similarly stable composition change on top of this new best model.
+
+### 2026-03-08 00:24 UTC - Prior-Season Detailed Net Efficiency
+
+- Hypothesis: Adding prior-season detailed-stat net efficiency should improve preseason team-strength estimation beyond compact-only scoring features.
+- Data window: Same as iteration 04, with prior-season detailed regular-season box score inputs shifted into the next feature season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 04 features plus `prev_net_eff_z` derived from prior-season detailed regular-season possessions and team net efficiency.
+- LightGBM config: Same as iteration 04. Men use the accepted two-model ensemble with shrink `0.80`; women use the baseline model with shrink `0.80`.
+- Mean Brier: 0.189682.
+- Fold scores: 2021=0.187679, 2022=0.195717, 2023=0.211381, 2024=0.178444, 2025=0.175190.
+- Artifacts: `artifacts/iteration_05_detailed_efficiency/submission.csv`, `artifacts/iteration_05_detailed_efficiency/validation_summary.json`, `artifacts/iteration_05_detailed_efficiency/men_lightgbm.joblib`, `artifacts/iteration_05_detailed_efficiency/women_lightgbm.joblib`.
+- Notes: The candidate improved 2022, 2023, and 2025, but regressed on 2021 and 2024 and also missed the current-best mean Brier. It fails both the mean and 4-of-5-fold improvement rules, so it is rejected.
+- Next step: Try a more stable preseason feature family than raw detailed efficiency, with stronger emphasis on robust schedule-adjusted or historical-program signals.
+
+### 2026-03-08 00:25 UTC - Prior-Season Detailed Four Factors
+
+- Hypothesis: A broader prior-season detailed-stat block covering shooting, turnovers, rebounding, free-throw rate, and net efficiency will add stable structure beyond the compact baseline.
+- Data window: Same as iteration 04, with prior-season detailed regular-season box score inputs shifted into the next feature season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 04 features plus `prev_net_eff_z`, `prev_efg_pct`, `prev_opp_efg_pct`, `prev_turnover_rate`, `prev_opp_turnover_rate`, `prev_orb_rate`, `prev_opp_orb_rate`, `prev_ft_rate`, and `prev_opp_ft_rate`.
+- LightGBM config: Same as iteration 04. Men use the accepted two-model ensemble with shrink `0.80`; women use the baseline model with shrink `0.80`.
+- Mean Brier: 0.188907.
+- Fold scores: 2021=0.185412, 2022=0.198162, 2023=0.205181, 2024=0.184285, 2025=0.171492.
+- Artifacts: `artifacts/iteration_06_four_factors/submission.csv`, `artifacts/iteration_06_four_factors/validation_summary.json`, `artifacts/iteration_06_four_factors/men_lightgbm.joblib`, `artifacts/iteration_06_four_factors/women_lightgbm.joblib`.
+- Notes: The candidate improved only 2023 and 2025 versus the current best, and it materially regressed 2021, 2022, and especially 2024. It fails the robustness rule and is rejected.
+- Next step: Avoid broad detailed-stat blocks for now and try a narrower preseason feature family with a better chance of improving at least 4 folds.
+
+### 2026-03-08 00:45 UTC - Second-Order Schedule Strength
+
+- Hypothesis: Opponent-of-opponent strength should give a more stable preseason schedule-context signal than the existing single-hop opponent averages.
+- Data window: Same as iteration 04, with prior-season regular-season compact results used to build second-order opponent summaries before shifting into the next feature season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 04 features plus `prev_avg_opp_opp_win_pct` and `prev_avg_opp_opp_margin`.
+- LightGBM config: Same as iteration 04. Men use the accepted two-model ensemble with shrink `0.80`; women use the baseline model with shrink `0.80`.
+- Mean Brier: 0.187931.
+- Fold scores: 2021=0.181774, 2022=0.203914, 2023=0.206916, 2024=0.175208, 2025=0.171844.
+- Artifacts: `artifacts/iteration_07_second_order_schedule/submission.csv`, `artifacts/iteration_07_second_order_schedule/validation_summary.json`, `artifacts/iteration_07_second_order_schedule/men_lightgbm.joblib`, `artifacts/iteration_07_second_order_schedule/women_lightgbm.joblib`.
+- Notes: This candidate beat the current-best mean Brier, but it improved only 2021, 2023, and 2025 while regressing on 2022 and 2024. It fails the 4-of-5-fold robustness rule and is rejected.
+- Next step: Try a more explicitly multi-year feature family, such as trajectory and stability signals, instead of richer schedule context.
+
+### 2026-03-08 00:58 UTC - Multi-Year Trajectory Features
+
+- Hypothesis: Explicit one-year trend and prior-three-season deviation features will capture stable program direction that the raw lagged aggregates are not expressing well enough on their own.
+- Data window: Same as iteration 04, with trajectory features computed only from prior completed seasons before shifting into the next feature season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 04 features plus `prev_win_pct_change_1y`, `prev_avg_margin_change_1y`, `prev_avg_opp_win_pct_change_1y`, `prev_tourney_wins_change_1y`, `prev_win_pct_vs_prior_3_mean`, `prev_avg_margin_vs_prior_3_mean`, and `prev_avg_opp_win_pct_vs_prior_3_mean`.
+- LightGBM config: Same as iteration 04. Men use the accepted two-model ensemble with shrink `0.80`; women use the baseline model with shrink `0.80`.
+- Mean Brier: 0.188026.
+- Fold scores: 2021=0.186168, 2022=0.191346, 2023=0.206065, 2024=0.178487, 2025=0.178066.
+- Artifacts: `artifacts/iteration_08_trajectory_features/submission.csv`, `artifacts/iteration_08_trajectory_features/validation_summary.json`, `artifacts/iteration_08_trajectory_features/men_lightgbm.joblib`, `artifacts/iteration_08_trajectory_features/women_lightgbm.joblib`.
+- Notes: The candidate slightly improved the mean Brier versus the current best, but only improved 2022 and 2023 while regressing on 2021, 2024, and 2025. It fails the robustness rule and is rejected.
+- Next step: Try compact-only normalization or relative-strength features rather than more history-shape features.
+
+### 2026-03-08 01:11 UTC - Compact Feature Season Z-Scores
+
+- Hypothesis: Season-normalizing the existing compact team-strength features will make them more comparable across years and improve robustness without adding new data sources.
+- Data window: Same as iteration 04, with season-level z-scores computed from prior-season compact features before shifting into the next feature season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 04 features plus `prev_win_pct_z`, `prev_avg_points_for_z`, `prev_avg_points_against_z`, `prev_avg_margin_z`, and `prev_avg_opp_win_pct_z`.
+- LightGBM config: Same as iteration 04. Men use the accepted two-model ensemble with shrink `0.80`; women use the baseline model with shrink `0.80`.
+- Mean Brier: 0.187613.
+- Fold scores: 2021=0.187470, 2022=0.199379, 2023=0.205762, 2024=0.174603, 2025=0.170851.
+- Artifacts: `artifacts/iteration_09_compact_zscores/submission.csv`, `artifacts/iteration_09_compact_zscores/validation_summary.json`, `artifacts/iteration_09_compact_zscores/men_lightgbm.joblib`, `artifacts/iteration_09_compact_zscores/women_lightgbm.joblib`.
+- Notes: This candidate improved the mean Brier versus the current best, but only improved 2023 and 2025 while regressing on 2021, 2022, and 2024. It fails the robustness rule and is rejected.
+- Next step: Apply new compact features more selectively by division rather than forcing the same block onto both men and women.
