@@ -43,7 +43,7 @@
 - Use `data/SampleSubmissionStage2.csv` as the canonical 2026 submission target.
 - Maintain a root `JOURNAL.md` and append a short entry for each completed run that changes features, params, or ensemble composition.
 - Default experiment runs should be validation-only. Do not generate a submission file or dump trained model files for every experiment.
-- Only create a full Stage 2 submission file and persist trained model artifacts for the current accepted best model or when the user explicitly asks for them.
+- Only create a full Stage 2 submission file and persist trained model artifacts when the user explicitly asks for them.
 
 ## Modeling Rules
 
