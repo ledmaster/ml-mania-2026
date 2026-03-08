@@ -453,3 +453,16 @@
 - Artifacts: `artifacts/iteration_34_optuna_tune_iteration_32/validation_summary.json`.
 - Notes: The best raw trial lowered the average Brier versus iteration 32 but improved only 3 of 5 folds: 2021, 2022, and 2025. Under the project rule, it is rejected. The search therefore suggests there is still average-score headroom in LightGBM tuning, but the current best remains more robust across folds than the best 20-trial Optuna candidate.
 - Next step: If we revisit tuning, bias the search toward recovering 2023 and 2024 rather than chasing average Brier alone, or run a larger search only after deciding that the 4-of-5 gate should remain unchanged.
+
+### 2026-03-08 15:42 UTC - Recency-Weighted Filtered Quality
+
+- Hypothesis: The current best filtered-quality feature may underweight late-season information, so solving the same Vilnius-style quality system with heavier weights on later regular-season games can improve tournament fit without changing the downstream model or calibrator.
+- Data window: Same as iteration 32, using same-season regular-season compact results and same-season tournament seeds, with game weights increasing linearly from `0.5` to `1.5` by regular-season `DayNum`.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 26 features plus `low_recency_weighted_quality`, `high_recency_weighted_quality`, and `delta_recency_weighted_quality`.
+- LightGBM config: Same pooled `LGBMRegressor` and same bracket-aware nested OOF logistic calibration as iteration 32.
+- Mean Brier: 0.168745.
+- Fold scores: 2021=0.185636, 2022=0.188307, 2023=0.174950, 2024=0.158388, 2025=0.136445.
+- Artifacts: `artifacts/iteration_35_recency_weighted_quality/validation_summary.json`.
+- Notes: This candidate lowers the average Brier versus iteration 32, but it improves only 2021 and 2022 while regressing on 2023, 2024, and 2025. The recency weighting is promising but not robust enough under the 4-of-5 rule, so it is rejected.
+- Next step: Test whether capping blowout margins produces a cleaner quality estimate than pure recency weighting.
