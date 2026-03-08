@@ -206,3 +206,107 @@
 - Artifacts: `artifacts/iteration_15_men_massey_dispersion/validation_summary.json`.
 - Notes: The candidate improved only 2023 and 2025 versus the current accepted model and missed the current-best mean Brier. The richer Massey block is rejected.
 - Next step: Close out the notebook-inspired queue and return to non-notebook feature searches that better match the repo's preseason constraints.
+
+### 2026-03-08 14:18 UTC - Pooled Selection Sunday Baseline
+
+- Hypothesis: A single pooled LightGBM trained across men and women on Selection Sunday-safe current-season selected box-score averages plus current-season seeds can beat the separate-division preseason baseline once the information cutoff is relaxed.
+- Data window: Men and women pooled from 2010-2025 for validation, using same-season regular-season detailed averages and same-season NCAA tournament seeds for each historical tournament season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: One pooled training table with `men_women`, same-season `low/high` selected stat averages (`Score`, `FGA`, `OR`, `DR`, `Blk`, `PF`, opponent `FGA`, opponent `Blk`, opponent `PF`, `PointDiff`), and same-season `low_seed`, `high_seed`, and `delta_seed`.
+- LightGBM config: Single pooled LightGBM classifier with `objective=binary`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=20`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=1.0`, `random_state=7`.
+- Mean Brier: 0.196802.
+- Fold scores: 2021=0.220878, 2022=0.216726, 2023=0.184873, 2024=0.188766, 2025=0.172765.
+- Artifacts: `artifacts/iteration_16_pooled_selection_sunday_baseline/validation_summary.json`.
+- Notes: This first pooled Selection Sunday baseline improved only 2023 and 2025 versus the current accepted model and materially regressed 2021, 2022, and 2024. The pooled structure plus current-season seeds and selected stat averages are now implemented, but this exact baseline is rejected.
+- Next step: Add current-season Massey features to the pooled baseline before revisiting pooled LightGBM tuning or calibration.
+
+### 2026-03-08 14:22 UTC - Pooled Selection Sunday Baseline With Current-Season Massey
+
+- Hypothesis: Current-season Massey summaries added to the pooled Selection Sunday baseline can recover enough team-strength signal on the men side to offset the baseline's weak pooled calibration.
+- Data window: Same as iteration 16, with current-season same-season regular-season detailed averages and same-season NCAA tournament seeds for each historical tournament season, plus current-season men Massey summaries from the latest available ranking day in each season.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 16 pooled features plus `low/high/delta` current-season Massey mean rank, best rank, and system count.
+- LightGBM config: Same single pooled LightGBM classifier as iteration 16 with `objective=binary`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=20`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=1.0`, `random_state=7`.
+- Mean Brier: 0.197086.
+- Fold scores: 2021=0.223002, 2022=0.221643, 2023=0.190997, 2024=0.185760, 2025=0.164026.
+- Artifacts: `artifacts/iteration_17_pooled_selection_sunday_massey/validation_summary.json`.
+- Notes: Adding current-season Massey made the pooled baseline slightly worse on average and still improved only 2023 and 2025 versus the current accepted model. The pooled current-season Massey idea is rejected in this form.
+- Next step: Move to pooled current-season Elo or pooled current-season team-quality before spending time on broader pooled LightGBM tuning.
+
+### 2026-03-08 14:25 UTC - Pooled Selection Sunday Baseline With Current-Season Elo
+
+- Hypothesis: Adding current-season end-of-regular-season Elo ratings to the pooled Selection Sunday baseline can recover team-strength signal in the notebook's original pooled setup better than the earlier prior-season Elo attempt.
+- Data window: Same as iteration 16, with same-season regular-season detailed averages and same-season NCAA tournament seeds for each historical tournament season, plus same-season regular-season compact Elo ratings for men and women.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 16 pooled features plus `low/high/delta` current-season Elo end ratings.
+- LightGBM config: Same single pooled LightGBM classifier as iteration 16 with `objective=binary`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=20`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=1.0`, `random_state=7`.
+- Mean Brier: 0.194569.
+- Fold scores: 2021=0.213940, 2022=0.217600, 2023=0.183377, 2024=0.185894, 2025=0.172035.
+- Artifacts: `artifacts/iteration_18_pooled_selection_sunday_elo/validation_summary.json`.
+- Notes: Current-season Elo helped relative to the pooled baseline, but the candidate still improved only 2023 and 2025 versus the accepted benchmark and remained much worse on 2021, 2022, and 2024. This pooled Elo translation is rejected.
+- Next step: Test current-season pooled team-quality before deciding whether the problem is mostly pooled feature choice or pooled model calibration.
+
+### 2026-03-08 14:25 UTC - Pooled Selection Sunday Baseline With Current-Season Team Quality
+
+- Hypothesis: Same-season ridge-solved team-quality, closer to the notebook's intended timing than the earlier prior-season version, can improve pooled tournament matchup modeling beyond current-season seeds and selected stat averages.
+- Data window: Same as iteration 16, with same-season regular-season detailed averages and same-season NCAA tournament seeds for each historical tournament season, plus same-season regular-season compact-results team-quality estimates for men and women.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 16 pooled features plus `low/high/delta` current-season team-quality.
+- LightGBM config: Same single pooled LightGBM classifier as iteration 16 with `objective=binary`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=20`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=1.0`, `random_state=7`.
+- Mean Brier: 0.192945.
+- Fold scores: 2021=0.214445, 2022=0.213452, 2023=0.178439, 2024=0.191098, 2025=0.167293.
+- Artifacts: `artifacts/iteration_19_pooled_selection_sunday_team_quality/validation_summary.json`.
+- Notes: Current-season team-quality beat the pooled baseline, pooled Massey, and pooled Elo on average, but it still improved only 2023 and 2025 versus the accepted benchmark. The feature family is rejected under the project robustness rule, though it is the strongest direct notebook-style pooled feature addition so far.
+- Next step: Separate model-quality effects from feature effects by testing a smoother pooled LightGBM on the shared pooled baseline table.
+
+### 2026-03-08 14:25 UTC - Smoother Pooled Selection Sunday LightGBM
+
+- Hypothesis: The pooled Selection Sunday baseline is too aggressive for Brier score, so a smoother pooled LightGBM with larger `min_child_samples` and stronger `reg_lambda` can recover robustness without changing the feature table.
+- Data window: Same as iteration 16, using the shared pooled current-season selected-stat and current-season seed feature table.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 16 pooled baseline.
+- LightGBM config: Single pooled LightGBM classifier with `objective=binary`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=100`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=5.0`, `random_state=7`.
+- Mean Brier: 0.181490.
+- Fold scores: 2021=0.199045, 2022=0.196556, 2023=0.183532, 2024=0.176490, 2025=0.151829.
+- Artifacts: `artifacts/iteration_20_pooled_selection_sunday_smooth/validation_summary.json`.
+- Notes: This is the best pooled mean Brier so far and it beats the accepted benchmark average decisively, but it still improves only 2023 and 2025 versus the benchmark and narrowly misses 2022 while regressing clearly on 2021 and 2024. The pooled architecture now looks calibration-sensitive rather than feature-starved, but this candidate is still rejected by the 4-of-5-fold rule.
+- Next step: Test pooled calibration or pooled LightGBM blends on top of the smoother pooled baseline instead of adding more direct notebook feature families.
+
+### 2026-03-08 14:25 UTC - Pooled Margin Regression With Learned Probability Map
+
+- Hypothesis: The notebook's regression-on-margin framing may fit tournament matchups better than direct classification in the pooled setup if predicted margins are mapped back to win probability with a fold-safe learned calibrator.
+- Data window: Same as iteration 16, using the pooled current-season selected-stat and current-season seed feature table, plus tournament score margin aligned to lower TeamID minus higher TeamID as the regression target.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 16 pooled baseline.
+- LightGBM config: Single pooled `LGBMRegressor` with `objective=regression`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=100`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=5.0`, `random_state=7`, followed by nested OOF logistic calibration from predicted margin to win probability.
+- Mean Brier: 0.180056.
+- Fold scores: 2021=0.195022, 2022=0.189301, 2023=0.191744, 2024=0.170484, 2025=0.153728.
+- Artifacts: `artifacts/iteration_21_pooled_selection_sunday_margin_regression/validation_summary.json`.
+- Notes: This candidate improves the mean Brier and 4 of 5 folds versus the prior accepted model from iteration 04, missing only 2021. It is accepted as the new current best model and is the first pooled Selection Sunday setup to clear the project robustness gate.
+- Next step: Treat iteration 21 as the active benchmark and test whether pooled learned calibration or pooled blends can beat it under the same acceptance rule.
+
+### 2026-03-08 14:25 UTC - Pooled Smooth LightGBM With Nested OOF Isotonic
+
+- Hypothesis: The best pooled classifier candidate from iteration 20 can recover the remaining fold stability through a learned pooled probability map fit on nested walk-forward out-of-fold predictions.
+- Data window: Same as iteration 16, using the pooled current-season selected-stat and current-season seed feature table.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 16 pooled baseline.
+- LightGBM config: Same single pooled smooth `LGBMClassifier` as iteration 20 with `objective=binary`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=100`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=5.0`, `random_state=7`, followed by nested OOF isotonic calibration.
+- Mean Brier: 0.183863.
+- Fold scores: 2021=0.199107, 2022=0.198238, 2023=0.190041, 2024=0.177405, 2025=0.154525.
+- Artifacts: `artifacts/iteration_22_pooled_selection_sunday_smooth_isotonic/validation_summary.json`.
+- Notes: The isotonic map improves only 2023 versus the new accepted benchmark from iteration 21 and loses the average comparison as well. Learned pooled isotonic calibration is rejected in this setup.
+- Next step: Test a small pooled LightGBM blend across complementary feature views rather than another calibration layer.
+
+### 2026-03-08 14:25 UTC - Pooled Smooth Baseline and Team-Quality Blend
+
+- Hypothesis: A small pooled LightGBM blend across the strong smooth baseline feature table and the smoother team-quality feature view can improve average Brier without giving up too much fold stability.
+- Data window: Same as iterations 16 and 19, using the pooled current-season selected-stat and current-season seed feature table for one model and the same table plus current-season team-quality for the second model.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Blend of iteration 20 pooled baseline features and iteration 19 pooled team-quality features.
+- LightGBM config: Two pooled smooth `LGBMClassifier` models, each with `objective=binary`, `learning_rate=0.03`, `n_estimators=400`, `num_leaves=31`, `min_child_samples=100`, `subsample=0.9`, `subsample_freq=1`, `colsample_bytree=0.9`, `reg_lambda=5.0`, `random_state=7`, blended with weights `0.75` baseline smooth and `0.25` team-quality smooth.
+- Mean Brier: 0.179937.
+- Fold scores: 2021=0.197957, 2022=0.195165, 2023=0.182829, 2024=0.175304, 2025=0.148432.
+- Artifacts: `artifacts/iteration_23_pooled_selection_sunday_smooth_blend/validation_summary.json`.
+- Notes: The blend slightly beats iteration 21 on average, but it improves only 2023 and 2025 versus the new accepted benchmark while regressing on 2021, 2022, and 2024. It is rejected under the 4-of-5-fold rule even though it has the best pooled average Brier so far.
+- Next step: Keep iteration 21 as the active benchmark and revisit only feature families or blends that have a plausible path to repairing the weak 2021 fold instead of merely lowering the mean.
