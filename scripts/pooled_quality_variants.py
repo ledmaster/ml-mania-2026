@@ -19,6 +19,31 @@ def regular_season_compact_path(config: baseline.DivisionConfig) -> Path:
     return baseline.DATA_DIR / f"{config.prefix}RegularSeasonCompactResults.csv"
 
 
+def build_relevant_team_ids(
+    winner_team_ids: np.ndarray,
+    loser_team_ids: np.ndarray,
+    seeded_team_ids: set[int],
+    relevance_hops: int,
+) -> set[int]:
+    relevant_team_ids = set(seeded_team_ids)
+    if relevance_hops <= 0 or not relevant_team_ids:
+        return relevant_team_ids
+
+    for _hop in range(relevance_hops):
+        expanded_team_ids = set(relevant_team_ids)
+        for winner_team_id, loser_team_id in zip(winner_team_ids, loser_team_ids, strict=True):
+            winner_team_id = int(winner_team_id)
+            loser_team_id = int(loser_team_id)
+            if loser_team_id in relevant_team_ids:
+                expanded_team_ids.add(winner_team_id)
+
+        if expanded_team_ids == relevant_team_ids:
+            break
+        relevant_team_ids = expanded_team_ids
+
+    return relevant_team_ids
+
+
 def season_recency_weights(day_numbers: np.ndarray) -> np.ndarray:
     if day_numbers.size == 0:
         return np.array([], dtype=np.float64)
@@ -36,6 +61,7 @@ def solve_filtered_quality_for_season(
     output_column: str,
     margin_cap: float | None = None,
     use_recency_weights: bool = False,
+    relevance_hops: int = 1,
 ) -> pl.DataFrame:
     winner_team_ids = season_results["WTeamID"].to_numpy()
     loser_team_ids = season_results["LTeamID"].to_numpy()
@@ -43,12 +69,12 @@ def solve_filtered_quality_for_season(
     loser_scores = season_results["LScore"].to_numpy().astype(np.float64)
     day_numbers = season_results["DayNum"].to_numpy().astype(np.float64)
 
-    upset_winners = {
-        int(winner_team_id)
-        for winner_team_id, loser_team_id in zip(winner_team_ids, loser_team_ids, strict=True)
-        if int(loser_team_id) in seeded_team_ids
-    }
-    relevant_team_ids = set(seeded_team_ids) | upset_winners
+    relevant_team_ids = build_relevant_team_ids(
+        winner_team_ids=winner_team_ids,
+        loser_team_ids=loser_team_ids,
+        seeded_team_ids=seeded_team_ids,
+        relevance_hops=relevance_hops,
+    )
 
     filtered_rows: list[tuple[int, int, float, float]] = []
     raw_recency_weights = season_recency_weights(day_numbers) if use_recency_weights else np.ones(day_numbers.size, dtype=np.float64)
@@ -135,6 +161,7 @@ def build_filtered_quality_features(
     output_column: str,
     margin_cap: float | None = None,
     use_recency_weights: bool = False,
+    relevance_hops: int = 1,
 ) -> pl.DataFrame:
     regular_season_results = (
         pl.read_csv(regular_season_compact_path(config))
@@ -171,6 +198,7 @@ def build_filtered_quality_features(
                 output_column=output_column,
                 margin_cap=margin_cap,
                 use_recency_weights=use_recency_weights,
+                relevance_hops=relevance_hops,
             )
         )
 
@@ -193,6 +221,7 @@ def build_pooled_filtered_quality_features(
     output_column: str,
     margin_cap: float | None = None,
     use_recency_weights: bool = False,
+    relevance_hops: int = 1,
 ) -> pl.DataFrame:
     return pl.concat(
         [
@@ -201,6 +230,7 @@ def build_pooled_filtered_quality_features(
                 output_column=output_column,
                 margin_cap=margin_cap,
                 use_recency_weights=use_recency_weights,
+                relevance_hops=relevance_hops,
             )
             for config in baseline.DIVISION_CONFIGS
         ],

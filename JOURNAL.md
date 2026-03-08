@@ -635,3 +635,16 @@
 - Artifacts: `artifacts/iteration_48_optuna_men_params_on_iteration_44/validation_summary.json`.
 - Notes: The search found a modestly better raw mean than iteration 44, but the best trial improved only 2022 and 2024 while regressing on 2021, 2023, and 2025. This rules out simple men-side parameter tuning as the next robust upgrade.
 - Next step: Return to quality-feature exploration, where the prior accepted improvements actually came from, and test a materially new additive quality view rather than more parameter-only changes.
+
+### 2026-03-08 20:31 UTC - Add Two-Hop Seed-Closure Quality To Iteration 44
+
+- Hypothesis: The Vilnius quality block may still have headroom if we broaden the latent graph from `seeded teams + direct upset winners` to a two-hop seeded-closure graph, then expose that as a second additive quality view on top of the accepted iteration 44 feature stack.
+- Data window: Same as iteration 44.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Iteration 44 features plus `low_seed_closure_quality`, `high_seed_closure_quality`, and `delta_seed_closure_quality`, where the quality solve includes seeded teams and teams connected by up to two upset hops.
+- LightGBM config: Same division-specific `LGBMRegressor` setup and same nested OOF bracket-aware logistic calibration as iteration 44.
+- Mean Brier: 0.167464.
+- Fold scores: 2021=0.180844, 2022=0.191450, 2023=0.176379, 2024=0.155306, 2025=0.133339.
+- Artifacts: `artifacts/iteration_49_seed_closure_quality/validation_summary.json`.
+- Notes: This candidate improves 2021 and 2025 versus iteration 44 but regresses on 2022, 2023, and 2024. The broader seeded-closure graph is directionally interesting, but the uncapped version is not robust enough and is rejected.
+- Next step: Keep the expanded relevance graph idea and combine it with the capped-margin stabilization that already helped in iteration 38.
