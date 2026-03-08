@@ -1,0 +1,60 @@
+{
+  "generated_at_utc": "2026-03-07T23:41:11.515028+00:00",
+  "model_family": "LightGBM",
+  "validation": {
+    "validation_seasons": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "mean_brier": 0.19756469818665864,
+    "folds": [
+      {
+        "season": 2021,
+        "combined_brier": 0.18947508073694802,
+        "men_brier": 0.20819446362425045,
+        "women_brier": 0.16986429866453598
+      },
+      {
+        "season": 2022,
+        "combined_brier": 0.21016209622195015,
+        "men_brier": 0.2204968491648873,
+        "women_brier": 0.19982734327901297
+      },
+      {
+        "season": 2023,
+        "combined_brier": 0.23285447453403896,
+        "men_brier": 0.28783412531579805,
+        "women_brier": 0.17787482375227995
+      },
+      {
+        "season": 2024,
+        "combined_brier": 0.17454533945094025,
+        "men_brier": 0.19334372807489253,
+        "women_brier": 0.15574695082698797
+      },
+      {
+        "season": 2025,
+        "combined_brier": 0.18078649998941596,
+        "men_brier": 0.19969868630563833,
+        "women_brier": 0.16187431367319355
+      }
+    ]
+  },
+  "lightgbm_params": {
+    "objective": "binary",
+    "learning_rate": 0.03,
+    "n_estimators": 400,
+    "num_leaves": 31,
+    "min_child_samples": 20,
+    "subsample": 0.9,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.9,
+    "reg_lambda": 1.0,
+    "random_state": 7,
+    "n_jobs": 4,
+    "verbosity": -1
+  }
+}

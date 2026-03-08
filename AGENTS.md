@@ -21,6 +21,8 @@
 - Validation-year features may be built for that season, but only from information that would have been available before that season started.
 - Report mean Brier across those 5 folds, and keep the individual fold scores for comparison.
 - Any model, feature set, or ensemble must be accepted or rejected based on this validation.
+- A candidate is only considered improved if it lowers mean validation Brier and improves at least 4 of the 5 folds.
+- If a candidate lowers the average validation Brier but improves fewer than 4 of the 5 folds, discard it as not improved.
 - Do not use random row splits for primary validation.
 - Do not skip folds to iterate faster. Speed should come from caching and efficient feature generation, not from partial validation.
 - Because 2026 Stage 2 submissions score `0.0` before the tournaments are played, do not use the Kaggle leaderboard for model selection before live games begin.
@@ -96,7 +98,7 @@ If a command depends on files or configuration that do not exist yet, say that c
 
 ## Commit And Review Notes
 
-- Do not commit unless the user asks.
+- Commit after logging every new experiment.
 - Commit messages should use a concise imperative subject and optional bullet points for important details.
 - Do not put email addresses in commit messages.
 - Do not use backticks inside `git commit -m` arguments.
