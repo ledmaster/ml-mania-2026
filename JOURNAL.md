@@ -869,3 +869,16 @@
 - Artifacts: `artifacts/iteration_66_iteration_53_iteration_38_iteration_41_blend_refined_search/validation_summary.json`.
 - Notes: The refined search confirms the branch is close but still not enough. It produces two different near-miss regions: one that improves `2022/2024`, and another that improves `2022/2023/2024`. None of the searched settings recover either 2021 or 2025 at the same time, so this four-source geometry is rejected.
 - Next step: Shift to a different 2023 corrective source that stays much closer to iteration 53 on the other folds, starting with the men-only iteration 57 branch rather than continuing to push pooled iteration 38 and iteration 41 weights around.
+
+### 2026-03-09 02:53 UTC - Three-Source Blend Of Iteration 53, Iteration 57, And Iteration 41
+
+- Hypothesis: The men-only iteration 57 branch is the cleanest existing 2023 repair relative to iteration 53, so blending it with the 2021/2022/2025-leaning iteration 41 branch may be a better way to clear the 4-of-5 rule than continuing to use pooled iteration 38 as the corrective source.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: The accepted iteration 53 benchmark is blended with the men-only iteration 57 raw-margin branch and the pooled iteration 41 raw-margin branch before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 and iteration 57 on the 44/50 feature stacks, plus the pooled iteration 41 `LGBMRegressor`. The searched grid uses `iteration_57_weight in {0.10, 0.20, 0.30}` and `iteration_41_weight in {0.01, 0.02, 0.03}`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.167005.
+- Fold scores: Best raw configuration (`iteration_57_weight=0.10`, `iteration_41_weight=0.02`) yields 2021=0.182757, 2022=0.189189, 2023=0.173918, 2024=0.154636, 2025=0.134526.
+- Artifacts: `artifacts/iteration_67_iteration_53_iteration_57_iteration_41_blend_search/validation_summary.json`.
+- Notes: This family stays too close to iteration 53. The branch either improves `2022/2023` or `2021/2022/2025`, but never both at once, and it does not provide a path to a fourth improved fold. The local 2023 fix from iteration 57 is not strong enough to justify further tuning in this composition.
+- Next step: Return to the stronger pooled 2023/2024 corrective source from iteration 38, but pair it with a different complementary source that leans toward 2021 and 2025 rather than toward 2022.
