@@ -817,3 +817,16 @@
 - Artifacts: `artifacts/iteration_62_iteration_53_women_gate_grid_search/validation_summary.json`.
 - Notes: No searched women gate clears the 4-of-5 rule against iteration 53. The best raw configuration improves 2021, 2023, and 2025 but still regresses on 2022 and 2024. That exhausts the current seed/round gate family.
 - Next step: Test a women-side confidence gate based on the blended raw margin itself instead of seed/round proxies.
+
+### 2026-03-09 01:52 UTC - Women Confidence Gate Grid Search On Iteration 53
+
+- Hypothesis: The remaining weakness in iteration 53 may be concentrated in low-confidence women rows, so a women-side gate driven by the blended raw margin magnitude should be a cleaner way to switch back toward the benchmark than seed and round proxies.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same synchronized branch setup as iteration 53, with men fixed at the accepted `0.75/0.25` blend and women using a searched low-confidence gate based on `abs(default blended raw margin)`.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 on both branches, with only the women-side gate parameters searched.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.166954.
+- Fold scores: Best raw configuration (`margin_abs_max=4.0`, `women_gate_alternative_weight=0.0`) yields 2021=0.182893, 2022=0.188996, 2023=0.173245, 2024=0.154701, 2025=0.134933.
+- Artifacts: `artifacts/iteration_63_iteration_53_women_confidence_gate_grid_search/validation_summary.json`.
+- Notes: No searched women confidence gate clears the 4-of-5 rule against iteration 53. The best raw configuration improves only 2022 and 2023 while regressing on 2021, 2024, and 2025. That exhausts the women-side gating branch.
+- Next step: Move away from gating and test a genuinely new complementary raw-margin source rather than further edits to the iteration 44 and iteration 50 composition.
