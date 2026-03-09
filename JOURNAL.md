@@ -921,3 +921,42 @@
 - Artifacts: `artifacts/iteration_70_nested_meta_margin_blender/validation_summary.json`.
 - Notes: This is not a near miss. The meta-blender badly overfits the small training history and is substantially worse than the accepted benchmark. The context-aware stacking family is rejected.
 - Next step: Return to the strongest raw-margin anchor from iteration 68 and test whether a different calibrator, rather than another source model, can recover the missing folds.
+
+### 2026-03-09 03:49 UTC - Division-Aware Recalibration On The Best Iteration 68 Raw Blend
+
+- Hypothesis: The best fixed raw blend from iteration 68 already covers `2023/2024/2025`, so the remaining gap may be in the probability mapping rather than in the source weights. A richer division-aware calibrator on top of that raw anchor may recover 2021 and 2022.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Fixed raw-margin blend from the best iteration 68 setting: `0.965` benchmark iteration 53, `0.020` iteration 38, and `0.015` iteration 49.
+- LightGBM config: Same source models as iteration 68. Only the probability mapping changes, using the division-aware calibration matrix from iteration 46 on top of the fixed raw blend.
+- Mean Brier: 0.166510.
+- Fold scores: 2021=0.179646, 2022=0.190334, 2023=0.177628, 2024=0.150256, 2025=0.134684.
+- Artifacts: `artifacts/iteration_71_iteration_68_division_aware_calibration/validation_summary.json`.
+- Notes: This candidate improves 2021 and 2024 but regresses on 2022, 2023, and 2025, so it still fails the 4-of-5 rule. Even so, it provides the missing 2021 recovery needed to complement the best tiny-iteration-41 branch.
+- Next step: Blend the fold-safe probabilities from the best tiny-iteration-41 branch and this division-aware recalibration to see whether their complementary fold strengths can clear the 4-of-5 rule.
+
+### 2026-03-09 04:03 UTC - Probability Blend Search Of Iteration 69 And Iteration 71
+
+- Hypothesis: The best tiny-iteration-41 branch and the best division-aware recalibration branch are complementary at the fold level, so a modest probability blend between those complete, fold-safe pipelines may recover 2021 without giving back the accepted gains in 2022, 2024, and 2025.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same source-model stack as iterations 69 and 71. The only change is the final probability-level blend between the two completed pipelines.
+- LightGBM config: Same source models and calibrators as iterations 69 and 71. The searched final blend weight is `iteration_71_probability_weight in {0.10, 0.15, 0.20, 0.25, 0.30}`.
+- Mean Brier: Accepted. Best mean Brier 0.166629.
+- Fold scores: Best configuration (`iteration_71_probability_weight=0.25`) yields 2021=0.181747, 2022=0.189185, 2023=0.174511, 2024=0.153322, 2025=0.134381.
+- Artifacts: `artifacts/iteration_72_iteration_69_iteration_71_probability_blend_search/validation_summary.json`.
+- Notes: This candidate lowers the mean Brier and improves 4 of 5 folds versus iteration 53, missing only 2023. It is accepted. The useful lesson was that the complementary signals lived in the calibrators, not in yet another raw-margin source.
+- Next step: Freeze the accepted configuration into a dedicated non-search script and make it the new active benchmark.
+
+### 2026-03-09 04:11 UTC - Fixed Probability Blend Of Iteration 69 And Iteration 71
+
+- Hypothesis: The accepted search result from iteration 72 should reproduce exactly when moved into a dedicated fixed script, giving us a submission-capable benchmark instead of leaving the accepted model inside a search artifact.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 72, with fixed source-model weights `iteration_38=0.020`, `iteration_49=0.015`, `iteration_41=0.010`, and a final probability blend of `0.75` from the iteration 69 branch plus `0.25` from the iteration 71 branch.
+- LightGBM config: Same source models and calibrators as iteration 72. Only the search loop is removed.
+- Mean Brier: 0.166629.
+- Fold scores: 2021=0.181747, 2022=0.189185, 2023=0.174511, 2024=0.153322, 2025=0.134381.
+- Artifacts: `artifacts/iteration_73_iteration_69_iteration_71_probability_blend/validation_summary.json`.
+- Notes: This reproduces the accepted search result exactly and becomes the new current best model. It improves 2021, 2022, 2024, and 2025 versus iteration 53, with only 2023 still slightly worse.
+- Next step: Carry iteration 73 forward as the active benchmark for any further work.
