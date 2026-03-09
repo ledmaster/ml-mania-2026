@@ -830,3 +830,16 @@
 - Artifacts: `artifacts/iteration_63_iteration_53_women_confidence_gate_grid_search/validation_summary.json`.
 - Notes: No searched women confidence gate clears the 4-of-5 rule against iteration 53. The best raw configuration improves only 2022 and 2023 while regressing on 2021, 2024, and 2025. That exhausts the women-side gating branch.
 - Next step: Move away from gating and test a genuinely new complementary raw-margin source rather than further edits to the iteration 44 and iteration 50 composition.
+
+### 2026-03-09 02:07 UTC - Small Third-Source Blend Of Iteration 53 And Iteration 38
+
+- Hypothesis: Iteration 38 is the only prior model that improves both 2023 and 2024 versus iteration 53, so adding it back as a very small third raw-margin source before calibration may repair the benchmark's remaining weak folds without giving back the accepted gains elsewhere.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: The benchmark branch is the accepted iteration 53 raw-margin blend of iteration 44 and iteration 50. An additional pooled branch from iteration 38 is mixed in at small searched weights before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 on the benchmark side, plus the pooled iteration 38 `LGBMRegressor` on its own feature stack. The searched `iteration_38` weight grid is `0.02, 0.04, 0.06, 0.08, 0.10, 0.12, 0.15`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.167017.
+- Fold scores: Best raw configuration (`iteration_38_weight=0.02`) yields 2021=0.182831, 2022=0.189210, 2023=0.173808, 2024=0.154608, 2025=0.134626.
+- Artifacts: `artifacts/iteration_64_iteration_53_iteration_38_blend_search/validation_summary.json`.
+- Notes: The small third-source blend does exactly what the fold diagnostics predicted, improving only 2023 and 2024 versus iteration 53 while regressing slightly on 2021, 2022, and 2025. That confirms iteration 38 is a useful corrective source, but not sufficient on its own to clear the 4-of-5 rule.
+- Next step: Add a second small complementary source that historically helps 2021, 2022, and 2025, specifically the Optuna-parameterized iteration 41 branch, and test a conservative three-source search around iteration 53.
