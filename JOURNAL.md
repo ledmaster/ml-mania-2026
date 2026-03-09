@@ -882,3 +882,16 @@
 - Artifacts: `artifacts/iteration_67_iteration_53_iteration_57_iteration_41_blend_search/validation_summary.json`.
 - Notes: This family stays too close to iteration 53. The branch either improves `2022/2023` or `2021/2022/2025`, but never both at once, and it does not provide a path to a fourth improved fold. The local 2023 fix from iteration 57 is not strong enough to justify further tuning in this composition.
 - Next step: Return to the stronger pooled 2023/2024 corrective source from iteration 38, but pair it with a different complementary source that leans toward 2021 and 2025 rather than toward 2022.
+
+### 2026-03-09 03:12 UTC - Three-Source Blend Of Iteration 53, Iteration 38, And Iteration 49
+
+- Hypothesis: Iteration 38 is still the strongest 2023/2024 corrective source, while iteration 49 is the strongest unused 2021/2025 source, so a conservative three-source blend around iteration 53 may finally clear the 4-of-5 rule by covering those complementary fold groups directly.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: The accepted iteration 53 benchmark is blended with pooled iteration 38 raw margins and the division-specific iteration 49 raw margins before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same model setup as the source runs, with `iteration_38_weight in {0.02, 0.03, 0.04}` and `iteration_49_weight in {0.005, 0.010, 0.015, 0.020}`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.167004.
+- Fold scores: Best raw configuration (`iteration_38_weight=0.02`, `iteration_49_weight=0.015`) yields 2021=0.182817, 2022=0.189204, 2023=0.173774, 2024=0.154552, 2025=0.134677.
+- Artifacts: `artifacts/iteration_68_iteration_53_iteration_38_iteration_49_blend_search/validation_summary.json`.
+- Notes: This is the closest raw-margin composition yet. It improves `2023/2024/2025` and nearly matches the benchmark mean, missing acceptance by a very small amount while leaving only 2021 and 2022 unresolved. That makes it the right anchor for one more tightly targeted experiment with a very small iteration 41 add-on.
+- Next step: Keep the best iteration 68 setting fixed and test whether a tiny iteration 41 contribution can recover 2021 and 2022 without giving back the new 2023/2024/2025 gains.
