@@ -843,3 +843,16 @@
 - Artifacts: `artifacts/iteration_64_iteration_53_iteration_38_blend_search/validation_summary.json`.
 - Notes: The small third-source blend does exactly what the fold diagnostics predicted, improving only 2023 and 2024 versus iteration 53 while regressing slightly on 2021, 2022, and 2025. That confirms iteration 38 is a useful corrective source, but not sufficient on its own to clear the 4-of-5 rule.
 - Next step: Add a second small complementary source that historically helps 2021, 2022, and 2025, specifically the Optuna-parameterized iteration 41 branch, and test a conservative three-source search around iteration 53.
+
+### 2026-03-09 02:24 UTC - Conservative Three-Source Blend Of Iteration 53, Iteration 38, And Iteration 41
+
+- Hypothesis: Iteration 38 and iteration 41 have nearly complementary fold strengths against iteration 53, so adding both as very small pooled corrections around the accepted benchmark may recover the missing weak folds without destabilizing the benchmark's accepted gains.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: The benchmark branch is the accepted iteration 53 raw-margin blend of iteration 44 and iteration 50. Two additional pooled branches are mixed in before the shared nested OOF bracket-aware logistic calibrator: iteration 38 and the Optuna-parameterized iteration 41 on the same pooled feature stack.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 on the benchmark side, plus the pooled iteration 38 and pooled iteration 41 `LGBMRegressor` branches. The searched grid uses `iteration_38_weight in {0.01, 0.02, 0.03}` and `iteration_41_weight in {0.02, 0.04, 0.06}`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.167009.
+- Fold scores: Best raw configuration (`iteration_38_weight=0.01`, `iteration_41_weight=0.02`) yields 2021=0.182744, 2022=0.189135, 2023=0.173906, 2024=0.154669, 2025=0.134591.
+- Artifacts: `artifacts/iteration_65_iteration_53_iteration_38_iteration_41_blend_search/validation_summary.json`.
+- Notes: This coarse grid lands on the opposite side of the tradeoff from iteration 64, improving 2021, 2022, and 2025 while losing the 2023 and 2024 repairs. The direction remains promising because the searched weights bracket the complementary fold patterns tightly, but the coarse search is still too aggressive on iteration 41.
+- Next step: Refine the three-source search around `iteration_38_weight ~= 0.02` with smaller iteration 41 weights to see whether the tradeoff boundary contains a 4-of-5 configuration.
