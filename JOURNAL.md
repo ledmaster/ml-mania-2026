@@ -700,3 +700,16 @@
 - Artifacts: `artifacts/iteration_53_iteration_44_iteration_50_blend/validation_summary.json`.
 - Notes: This candidate lowers the mean Brier versus iteration 44 and improves 4 of 5 folds, missing only 2023 by a small amount. It is accepted as the new current best model. The key win came from using iteration 50 as a complementary margin source instead of forcing it to replace the accepted baseline.
 - Next step: Carry iteration 53 forward as the new benchmark before testing any further compositions or calibrator changes.
+
+### 2026-03-09 00:06 UTC - More Conservative Raw-Margin Blend Of Iteration 44 And Iteration 50
+
+- Hypothesis: Iteration 53 misses only 2023, so a lighter alternative-model weight may preserve the accepted gains in 2021, 2022, 2024, and 2025 while smoothing away the remaining 2023 regression.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same synchronized branch setup as iteration 53, but with raw margins blended `0.80` benchmark and `0.20` alternative before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 on both branches, with only the blend weight changing.
+- Mean Brier: 0.167016.
+- Fold scores: 2021=0.182842, 2022=0.189254, 2023=0.173680, 2024=0.154640, 2025=0.134664.
+- Artifacts: `artifacts/iteration_54_iteration_44_iteration_50_blend_more_conservative/validation_summary.json`.
+- Notes: This candidate does improve 2023 versus iteration 53, but it regresses on 2021, 2022, 2024, and 2025, so it fails the 4-of-5 rule. The remaining issue is not the global weight alone. The next step is a division-specific blend because iteration 50's 2023 regression is concentrated on the women side rather than shared equally across both divisions.
+- Next step: Keep iteration 53 as the benchmark and test division-specific alternative weights for the iteration 44 / iteration 50 blend.
