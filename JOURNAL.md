@@ -778,3 +778,16 @@
 - Artifacts: `artifacts/iteration_59_iteration_53_56_probability_stack/validation_summary.json`.
 - Notes: This candidate is substantially worse than iteration 53 on both mean and fold stability. The meta-stack is rejected. That rules out the current calibration/stacking branch as a useful next path.
 - Next step: Return to raw-margin composition, specifically a narrow women-only context gate that can turn off the alternative branch only where it appears to be harmful.
+
+### 2026-03-09 01:03 UTC - Women Context Gate On Iteration 53
+
+- Hypothesis: The remaining weakness in iteration 53 is a localized women-side failure, so turning off the alternative branch only for early-round women matchups with small seed gaps can keep the accepted gains while repairing the bad context.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same synchronized branch setup as iteration 53. Men keep the accepted `0.75/0.25` raw-margin blend. Women use the same blend by default, but rows with `possible_round <= 2` and `abs(delta_seed_number) <= 2` switch to the benchmark branch only before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 on both branches, with only the women-side context gate changing the raw-margin composition.
+- Mean Brier: 0.167014.
+- Fold scores: 2021=0.182760, 2022=0.189373, 2023=0.173474, 2024=0.154955, 2025=0.134507.
+- Artifacts: `artifacts/iteration_60_iteration_53_women_context_gate/validation_summary.json`.
+- Notes: This candidate improves 2023 and 2025 and is nearly unchanged on 2021, but it still regresses on 2022 and 2024, so it fails the 4-of-5 rule. The gate direction is plausible, but this version is too broad.
+- Next step: Tighten the women-side context gate so fewer rows fall back to the benchmark branch.
