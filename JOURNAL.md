@@ -765,3 +765,16 @@
 - Artifacts: `artifacts/iteration_58_iteration_53_dual_margin_calibration/validation_summary.json`.
 - Notes: This candidate improves 2021 and 2024 but regresses sharply on 2022, 2023, and 2025, making it clearly worse than iteration 53 under the 4-of-5 rule. Giving the calibrator direct access to both branch margins is not enough on its own and appears to overfit the mapping layer.
 - Next step: Keep iteration 53 raw probabilities as the stable anchor and test a meta-level probability stack that uses iteration 56 only as a complementary probability source.
+
+### 2026-03-09 00:48 UTC - Probability Stack Of Iteration 53 And Iteration 56
+
+- Hypothesis: Iteration 56 contains useful complementary probability signal even though it fails the 4-of-5 rule as a standalone replacement, so a nested OOF meta-level logistic stack on top of iteration 53 and iteration 56 probabilities may recover that signal without hard-coding a global tradeoff.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same benchmark and alternative feature stacks as iteration 53. The meta-calibrator receives `p53`, `p56`, division flag, round context, seed context, and the probability gap.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 and iteration 56; only the final probability mapping changes to a nested OOF logistic stack over the two probability sources.
+- Mean Brier: 0.173092.
+- Fold scores: 2021=0.184554, 2022=0.196259, 2023=0.184906, 2024=0.161142, 2025=0.138599.
+- Artifacts: `artifacts/iteration_59_iteration_53_56_probability_stack/validation_summary.json`.
+- Notes: This candidate is substantially worse than iteration 53 on both mean and fold stability. The meta-stack is rejected. That rules out the current calibration/stacking branch as a useful next path.
+- Next step: Return to raw-margin composition, specifically a narrow women-only context gate that can turn off the alternative branch only where it appears to be harmful.
