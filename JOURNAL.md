@@ -752,3 +752,16 @@
 - Artifacts: `artifacts/iteration_56_iteration_53_division_specific_calibration/validation_summary.json`.
 - Notes: This candidate lowers the average Brier materially versus iteration 53, but it improves only 2021 and 2024 while regressing on 2022, 2023, and 2025. It fails the 4-of-5 rule and is rejected. That confirms the remaining gap is not most effectively addressed in the calibration layer.
 - Next step: Reassess for a new complementary raw-margin source or composition that can improve 2023 without giving back the accepted gains from iteration 53.
+
+### 2026-03-09 00:40 UTC - Dual-Margin Calibrator On Iteration 53
+
+- Hypothesis: Instead of forcing iteration 44 and iteration 50 into a fixed pre-calibration blend, the calibrator may perform better if it can see both branch margins and their gap directly, learning when the alternative branch should be trusted or discounted.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same benchmark and alternative feature stacks as iteration 53. The raw-margin blend stays `0.75/0.25`, but the nested OOF logistic calibrator receives a branch-aware matrix containing benchmark margin, alternative margin, blended margin, prediction gap, and bracket context.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 on both branches, with only the probability mapping changing.
+- Mean Brier: 0.168721.
+- Fold scores: 2021=0.178367, 2022=0.192312, 2023=0.182475, 2024=0.152671, 2025=0.137778.
+- Artifacts: `artifacts/iteration_58_iteration_53_dual_margin_calibration/validation_summary.json`.
+- Notes: This candidate improves 2021 and 2024 but regresses sharply on 2022, 2023, and 2025, making it clearly worse than iteration 53 under the 4-of-5 rule. Giving the calibrator direct access to both branch margins is not enough on its own and appears to overfit the mapping layer.
+- Next step: Keep iteration 53 raw probabilities as the stable anchor and test a meta-level probability stack that uses iteration 56 only as a complementary probability source.
