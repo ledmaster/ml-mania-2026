@@ -856,3 +856,16 @@
 - Artifacts: `artifacts/iteration_65_iteration_53_iteration_38_iteration_41_blend_search/validation_summary.json`.
 - Notes: This coarse grid lands on the opposite side of the tradeoff from iteration 64, improving 2021, 2022, and 2025 while losing the 2023 and 2024 repairs. The direction remains promising because the searched weights bracket the complementary fold patterns tightly, but the coarse search is still too aggressive on iteration 41.
 - Next step: Refine the three-source search around `iteration_38_weight ~= 0.02` with smaller iteration 41 weights to see whether the tradeoff boundary contains a 4-of-5 configuration.
+
+### 2026-03-09 02:37 UTC - Refined Three-Source Blend Of Iteration 53, Iteration 38, And Iteration 41
+
+- Hypothesis: The coarse iteration 38 plus iteration 41 search bracketed a narrow tradeoff boundary, so a refined search with smaller iteration 41 weights around the `iteration_38 ~= 0.02` region may still contain a 4-of-5 improvement that the coarse grid skipped over.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same four-source raw-margin composition family as iteration 65: the accepted iteration 53 benchmark plus pooled iteration 38 and pooled iteration 41 corrections before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same model setup as iteration 65, with refined weights `iteration_38_weight in {0.015, 0.020, 0.025}` and `iteration_41_weight in {0.005, 0.010, 0.015, 0.020}`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.167013.
+- Fold scores: Best raw configuration (`iteration_38_weight=0.015`, `iteration_41_weight=0.005`) yields 2021=0.182785, 2022=0.189193, 2023=0.173853, 2024=0.154596, 2025=0.134637.
+- Artifacts: `artifacts/iteration_66_iteration_53_iteration_38_iteration_41_blend_refined_search/validation_summary.json`.
+- Notes: The refined search confirms the branch is close but still not enough. It produces two different near-miss regions: one that improves `2022/2024`, and another that improves `2022/2023/2024`. None of the searched settings recover either 2021 or 2025 at the same time, so this four-source geometry is rejected.
+- Next step: Shift to a different 2023 corrective source that stays much closer to iteration 53 on the other folds, starting with the men-only iteration 57 branch rather than continuing to push pooled iteration 38 and iteration 41 weights around.
