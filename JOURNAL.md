@@ -791,3 +791,16 @@
 - Artifacts: `artifacts/iteration_60_iteration_53_women_context_gate/validation_summary.json`.
 - Notes: This candidate improves 2023 and 2025 and is nearly unchanged on 2021, but it still regresses on 2022 and 2024, so it fails the 4-of-5 rule. The gate direction is plausible, but this version is too broad.
 - Next step: Tighten the women-side context gate so fewer rows fall back to the benchmark branch.
+
+### 2026-03-09 01:08 UTC - Tighter Women Context Gate On Iteration 53
+
+- Hypothesis: The women-side gate from iteration 60 is directionally useful but too broad, so tightening the allowable seed-gap threshold should keep more of iteration 53's accepted behavior while preserving the 2023 repair.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same synchronized branch setup as iteration 60, but the women fallback gate is tightened to `possible_round <= 2` and `abs(delta_seed_number) <= 1`.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 on both branches, with only the women-side gate threshold changing.
+- Mean Brier: 0.167014.
+- Fold scores: 2021=0.182760, 2022=0.189373, 2023=0.173474, 2024=0.154955, 2025=0.134507.
+- Artifacts: `artifacts/iteration_61_iteration_53_women_context_gate_tighter/validation_summary.json`.
+- Notes: This candidate reproduces the same fold scores as iteration 60, so tightening the seed-gap threshold alone did not materially change the effective women fallback set. It is rejected.
+- Next step: Stop manual gate tweaking and search a small discrete grid of women-gate parameters instead.
