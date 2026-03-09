@@ -908,3 +908,16 @@
 - Artifacts: `artifacts/iteration_69_iteration_68_plus_tiny_iteration_41_search/validation_summary.json`.
 - Notes: The tiny iteration 41 add-on shifts the best region from improving `2023/2024/2025` to improving `2022/2024/2025`, but it still cannot recover a fourth improved fold. That exhausts the fixed-weight blend family around the iteration 68 anchor.
 - Next step: Stop hand-searching global weights and move to a nested meta-level raw-margin combiner that can choose among the near-miss source models by matchup context instead of enforcing one global mixture.
+
+### 2026-03-09 03:39 UTC - Nested Meta-Level Raw-Margin Blender
+
+- Hypothesis: The recent near misses show that the source models are complementary but not under one global weight vector, so a nested LightGBM meta-model over raw margins and bracket context may learn when to trust each source better than manual weight searches.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Nested OOF raw margins from iteration 53, iteration 38, iteration 41, and iteration 49, plus source-vs-benchmark margin gaps and matchup context (`men_women`, `possible_round`, `delta_seed_number`, `same_region_flag`, `any_play_in_flag`).
+- LightGBM config: Source models use their existing configs. The meta-layer is a small `LGBMClassifier` with `learning_rate=0.03`, `n_estimators=300`, `num_leaves=15`, `min_child_samples=100`, `subsample=0.9`, `colsample_bytree=0.9`, and `reg_lambda=5.0`, trained only on nested OOF source predictions from prior seasons.
+- Mean Brier: 0.175344.
+- Fold scores: 2021=0.199585, 2022=0.188573, 2023=0.189865, 2024=0.146859, 2025=0.151837.
+- Artifacts: `artifacts/iteration_70_nested_meta_margin_blender/validation_summary.json`.
+- Notes: This is not a near miss. The meta-blender badly overfits the small training history and is substantially worse than the accepted benchmark. The context-aware stacking family is rejected.
+- Next step: Return to the strongest raw-margin anchor from iteration 68 and test whether a different calibrator, rather than another source model, can recover the missing folds.
