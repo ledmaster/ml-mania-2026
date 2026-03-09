@@ -726,3 +726,16 @@
 - Artifacts: `artifacts/iteration_55_iteration_44_iteration_50_division_specific_blend/validation_summary.json`.
 - Notes: This candidate does improve 2023 versus iteration 53, but it regresses on 2021, 2022, 2024, and 2025, so it fails the 4-of-5 rule. The raw-weight asymmetry alone is not enough to fix the remaining miss.
 - Next step: Move away from raw-weight adjustments and test a targeted calibration change on top of iteration 53 that acts specifically on the women-side 2023 miss.
+
+### 2026-03-09 00:22 UTC - Men-Only Raw-Margin Blend Of Iteration 44 And Iteration 50
+
+- Hypothesis: The alternative branch is helping 2023 on the men side while hurting it on the women side, so the cleanest composition test is to keep the iteration 53 alternative weight on men and turn the alternative branch off entirely on women.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same synchronized branch setup as iteration 53, but raw margins are blended only for men's rows (`0.75/0.25`) while women's rows use the benchmark branch only before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same division-specific `LGBMRegressor` setup as iteration 53 on both branches, with only the men-side blend active.
+- Mean Brier: 0.167067.
+- Fold scores: 2021=0.183201, 2022=0.189263, 2023=0.173002, 2024=0.154849, 2025=0.135017.
+- Artifacts: `artifacts/iteration_57_iteration_44_iteration_50_men_only_blend/validation_summary.json`.
+- Notes: This candidate does fix 2023 versus iteration 53, but it regresses on 2021, 2022, 2024, and 2025, so it still fails the 4-of-5 rule. That confirms the remaining issue is no longer best attacked with raw-weight edits.
+- Next step: Run the targeted iteration 53 calibration variant instead of further blend experiments.
