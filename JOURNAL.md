@@ -895,3 +895,16 @@
 - Artifacts: `artifacts/iteration_68_iteration_53_iteration_38_iteration_49_blend_search/validation_summary.json`.
 - Notes: This is the closest raw-margin composition yet. It improves `2023/2024/2025` and nearly matches the benchmark mean, missing acceptance by a very small amount while leaving only 2021 and 2022 unresolved. That makes it the right anchor for one more tightly targeted experiment with a very small iteration 41 add-on.
 - Next step: Keep the best iteration 68 setting fixed and test whether a tiny iteration 41 contribution can recover 2021 and 2022 without giving back the new 2023/2024/2025 gains.
+
+### 2026-03-09 03:26 UTC - Tiny Iteration 41 Add-On To The Best Iteration 68 Blend
+
+- Hypothesis: The best iteration 68 setting already fixes `2023/2024/2025`, so a very small iteration 41 contribution may be enough to recover 2021 and 2022 without destabilizing the new gains.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same four-source raw-margin stack as the best iteration 68 setting, with fixed `iteration_38_weight=0.02` and `iteration_49_weight=0.015`, and only a tiny iteration 41 add-on searched before the shared nested OOF bracket-aware logistic calibrator.
+- LightGBM config: Same source models as iteration 68, with `iteration_41_weight in {0.0025, 0.0050, 0.0075, 0.0100, 0.0125, 0.0150}`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.167005.
+- Fold scores: Best raw configuration (`iteration_41_weight=0.0100`) yields 2021=0.182823, 2022=0.189180, 2023=0.173853, 2024=0.154560, 2025=0.134615.
+- Artifacts: `artifacts/iteration_69_iteration_68_plus_tiny_iteration_41_search/validation_summary.json`.
+- Notes: The tiny iteration 41 add-on shifts the best region from improving `2023/2024/2025` to improving `2022/2024/2025`, but it still cannot recover a fourth improved fold. That exhausts the fixed-weight blend family around the iteration 68 anchor.
+- Next step: Stop hand-searching global weights and move to a nested meta-level raw-margin combiner that can choose among the near-miss source models by matchup context instead of enforcing one global mixture.
