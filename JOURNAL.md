@@ -739,3 +739,16 @@
 - Artifacts: `artifacts/iteration_57_iteration_44_iteration_50_men_only_blend/validation_summary.json`.
 - Notes: This candidate does fix 2023 versus iteration 53, but it regresses on 2021, 2022, 2024, and 2025, so it still fails the 4-of-5 rule. That confirms the remaining issue is no longer best attacked with raw-weight edits.
 - Next step: Run the targeted iteration 53 calibration variant instead of further blend experiments.
+
+### 2026-03-09 00:31 UTC - Division-Specific Calibration On Iteration 53
+
+- Hypothesis: Iteration 53's only remaining miss is concentrated on the women side, so the next best calibration test is to keep the raw-margin blend fixed and fit separate division calibrators, using the full bracket-aware matrix for men and a simpler women matrix to reduce overfit.
+- Data window: Same as iteration 53.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same synchronized branch setup and raw-margin blend as iteration 53.
+- LightGBM config: Same division-specific `LGBMRegressor` setup and same `0.75/0.25` raw-margin blend as iteration 53. The probability mapping changes to nested OOF division-specific logistic calibration, with a simpler women calibration matrix built from predicted margin, `possible_round`, `delta_seed_number`, and `same_region_flag`.
+- Mean Brier: 0.166563.
+- Fold scores: 2021=0.178943, 2022=0.189578, 2023=0.179197, 2024=0.149015, 2025=0.136082.
+- Artifacts: `artifacts/iteration_56_iteration_53_division_specific_calibration/validation_summary.json`.
+- Notes: This candidate lowers the average Brier materially versus iteration 53, but it improves only 2021 and 2024 while regressing on 2022, 2023, and 2025. It fails the 4-of-5 rule and is rejected. That confirms the remaining gap is not most effectively addressed in the calibration layer.
+- Next step: Reassess for a new complementary raw-margin source or composition that can improve 2023 without giving back the accepted gains from iteration 53.
