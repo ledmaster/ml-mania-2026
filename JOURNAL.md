@@ -960,3 +960,16 @@
 - Artifacts: `artifacts/iteration_73_iteration_69_iteration_71_probability_blend/validation_summary.json`.
 - Notes: This reproduces the accepted search result exactly and becomes the new current best model. It improves 2021, 2022, 2024, and 2025 versus iteration 53, with only 2023 still slightly worse.
 - Next step: Carry iteration 73 forward as the active benchmark for any further work.
+
+### 2026-03-10 03:27 UTC - Refined Probability Blend Search Around Iteration 73
+
+- Hypothesis: The accepted `0.25` probability blend from iteration 73 may not be the true local optimum, so a narrow search around that weight may yield another accepted improvement without changing the underlying model family.
+- Data window: Same as iteration 73.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 73. Only the final probability-blend weight is searched.
+- LightGBM config: Same source models and calibrators as iteration 73. The searched final blend weight is `iteration_71_probability_weight in {0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29}`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.166585.
+- Fold scores: Best raw configuration (`iteration_71_probability_weight=0.29`) yields 2021=0.181598, 2022=0.189202, 2023=0.174633, 2024=0.153126, 2025=0.134364.
+- Artifacts: `artifacts/iteration_74_iteration_73_probability_blend_refined_search/validation_summary.json`.
+- Notes: This is a mean improvement versus iteration 73, but it improves only `2021/2024/2025` and therefore fails the 4-of-5 rule. The weight search reveals a sharp boundary: lower weights improve `2022/2023`, higher weights improve `2021/2024/2025`, and the accepted `0.25` point sits between those regimes.
+- Next step: Probe the narrow boundary between `0.25` and `0.26` directly to see whether a finer search can recover both 2021 and 2022 without giving back the accepted gains in 2024 and 2025.
