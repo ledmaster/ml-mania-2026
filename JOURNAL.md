@@ -973,3 +973,16 @@
 - Artifacts: `artifacts/iteration_74_iteration_73_probability_blend_refined_search/validation_summary.json`.
 - Notes: This is a mean improvement versus iteration 73, but it improves only `2021/2024/2025` and therefore fails the 4-of-5 rule. The weight search reveals a sharp boundary: lower weights improve `2022/2023`, higher weights improve `2021/2024/2025`, and the accepted `0.25` point sits between those regimes.
 - Next step: Probe the narrow boundary between `0.25` and `0.26` directly to see whether a finer search can recover both 2021 and 2022 without giving back the accepted gains in 2024 and 2025.
+
+### 2026-03-13 13:25 UTC - Division-Specific Probability Blend Search Around Iteration 73
+
+- Hypothesis: The global iteration 73 blend is sitting on a fold-level boundary because men and women want different amounts of the iteration 71 recalibration, so a division-specific probability blend can clear the current 4-of-5 rule without changing the underlying source-model family.
+- Data window: Same as iteration 73.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 73, but the final probability blend is allowed to use different iteration 71 weights for men and women after the fixed source-model stack from iterations 69 and 71.
+- LightGBM config: Same source models and calibrators as iteration 73. The search grid uses `men_iteration_71_probability_weight in {0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29}` and `women_iteration_71_probability_weight in {0.21, 0.22, 0.23, 0.24, 0.25, 0.26, 0.27, 0.28, 0.29}` with cached fold-level iteration 69 and iteration 71 probabilities.
+- Mean Brier: Accepted. Best mean Brier 0.166594.
+- Fold scores: Best configuration (`men_iteration_71_probability_weight=0.29`, `women_iteration_71_probability_weight=0.24`) yields 2021=0.181618, 2022=0.189056, 2023=0.174500, 2024=0.153307, 2025=0.134488.
+- Artifacts: `artifacts/iteration_76_iteration_73_division_specific_probability_blend_search/validation_summary.json`.
+- Notes: This candidate lowers the mean Brier versus iteration 73 and improves 4 of 5 folds, missing only 2025. The important correction was asymmetry: men benefit from a higher iteration 71 probability weight while women need a slightly lower one. `uvx ruff check` and `uvx ty check` passed on the new search script.
+- Next step: Freeze the accepted men/women split into a dedicated non-search script and promote it to the new active benchmark.
