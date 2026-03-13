@@ -1051,3 +1051,29 @@
 - Artifacts: `artifacts/iteration_81_iteration_80_women_gap_gate/validation_summary.json`.
 - Notes: This reproduces the accepted search result exactly and becomes the new current best model. It improves all 5 folds versus iteration 77. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
 - Next step: Carry iteration 81 forward as the active benchmark for any further work.
+
+### 2026-03-13 13:53 UTC - Extended Women Probability-Gap Gate Search On Iteration 81
+
+- Hypothesis: The accepted women-gap gate from iteration 81 finished on the search boundary for both threshold and gate weight, so extending the same low-gap women search farther in that direction may yield another accepted improvement without changing the model family.
+- Data window: Same as iteration 81.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 81, with men fixed at `iteration_71_probability_weight=0.29`, women defaulting to `0.24`, and a women-only low-gap gate that now searches larger thresholds and larger gated iteration 71 weights.
+- LightGBM config: Same source models and calibrators as iteration 81. The search grid uses `women_gap_threshold in {0.055, 0.06, 0.07, 0.08, 0.09, 0.10}` and `women_gate_iteration_71_probability_weight in {0.30, 0.31, 0.32, 0.33, 0.34, 0.35}` with `women_gate_mode=low_gap`.
+- Mean Brier: Accepted. Best mean Brier 0.166476.
+- Fold scores: Best configuration (`women_gap_mode=low_gap`, `women_gap_threshold=0.055`, `women_gate_iteration_71_probability_weight=0.35`) yields 2021=0.181577, 2022=0.188945, 2023=0.174584, 2024=0.152931, 2025=0.134343.
+- Artifacts: `artifacts/iteration_82_iteration_81_women_gap_gate_extended_search/validation_summary.json`.
+- Notes: This candidate lowers the mean Brier versus iteration 81 and improves 4 of 5 folds, missing only 2023. The previous accepted women-gap family was still under-tuned, and the winning extension raises the gated women iteration 71 weight materially while only expanding the low-gap region slightly. `uvx ruff check` and `uvx ty check` passed on the new search script.
+- Next step: Freeze the accepted extended women-gap gate into a dedicated non-search script and promote it to the new active benchmark.
+
+### 2026-03-13 13:54 UTC - Fixed Extended Women Probability-Gap Gate From Iteration 82
+
+- Hypothesis: The accepted extended women-gap search result from iteration 82 should reproduce exactly when moved into a dedicated fixed script, so the new best model is available as a stable benchmark rather than living only in a search artifact.
+- Data window: Same as iteration 81.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 82, with men fixed at `iteration_71_probability_weight=0.29`, women defaulting to `0.24`, and women rows with `abs(iteration_71_probability - iteration_69_probability) <= 0.055` using `women_gate_iteration_71_probability_weight=0.35`.
+- LightGBM config: Same source models and calibrators as iteration 82. Only the search loop is removed.
+- Mean Brier: 0.166476.
+- Fold scores: 2021=0.181577, 2022=0.188945, 2023=0.174584, 2024=0.152931, 2025=0.134343.
+- Artifacts: `artifacts/iteration_83_iteration_82_women_gap_gate/validation_summary.json`.
+- Notes: This reproduces the accepted search result exactly and becomes the new current best model. It improves 2021, 2022, 2024, and 2025 versus iteration 81, with only 2023 slightly worse. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
+- Next step: Carry iteration 83 forward as the active benchmark for any further work.
