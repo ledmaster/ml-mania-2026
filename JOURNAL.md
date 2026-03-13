@@ -999,3 +999,55 @@
 - Artifacts: `artifacts/iteration_77_iteration_76_division_specific_probability_blend/validation_summary.json`.
 - Notes: This reproduces the accepted search result exactly and becomes the new current best model. It improves 2021, 2022, 2023, and 2024 versus iteration 73, with only 2025 slightly worse. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
 - Next step: Carry iteration 77 forward as the active benchmark for any further work.
+
+### 2026-03-13 13:37 UTC - Men Probability-Gap Gate On Iteration 77
+
+- Hypothesis: The remaining 2025 regression in iteration 77 may be concentrated in low-information men rows where the iteration 69 and iteration 71 probabilities are already close, so lowering the men-side iteration 71 weight only inside a probability-gap gate could recover 2025 without giving back the new accepted gains.
+- Data window: Same as iteration 77.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 77, with men defaulting to the accepted `0.29` iteration 71 weight and women fixed at `0.24`, plus a men-only probability-gap gate that switches selected rows to a lower iteration 71 weight.
+- LightGBM config: Same source models and calibrators as iteration 77. The search grid uses `men_gate_mode in {low_gap, high_gap}`, `men_gap_threshold in {0.01, 0.02, 0.03, 0.04, 0.05}`, and `men_gate_iteration_71_probability_weight in {0.24, 0.25, 0.26, 0.27, 0.28}`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.166594.
+- Fold scores: Best raw configuration (`men_gate_mode=low_gap`, `men_gap_threshold=0.01`, `men_gate_iteration_71_probability_weight=0.28`) yields 2021=0.181617, 2022=0.189058, 2023=0.174499, 2024=0.153310, 2025=0.134486.
+- Artifacts: `artifacts/iteration_78_iteration_77_men_gap_gate_search/validation_summary.json`.
+- Notes: The direction was plausible and the best point improved 2021, 2023, and 2025, but it still missed both the mean and the 4-of-5 rule versus iteration 77. The gap-based men rollback is too localized to clear acceptance on its own. `uvx ty check` passed on the search script.
+- Next step: Try a broader men-only localization based on round context instead of probability-gap magnitude.
+
+### 2026-03-13 13:39 UTC - Men Round Gate On Iteration 77
+
+- Hypothesis: The men-side tradeoff in iteration 77 may be tied to bracket location rather than just branch disagreement, so rolling back the men iteration 71 weight only within a round-defined context could recover the missing fold more effectively than the probability-gap gate.
+- Data window: Same as iteration 77.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 77, with men defaulting to the accepted `0.29` iteration 71 weight and women fixed at `0.24`, plus a men-only round gate that switches selected rows to a lower iteration 71 weight.
+- LightGBM config: Same source models and calibrators as iteration 77. The search grid uses `men_round_gate_mode in {round_lte, round_gte}`, `men_round_threshold in {1, 2, 3, 4, 5}`, and `men_gate_iteration_71_probability_weight in {0.24, 0.25, 0.26, 0.27, 0.28}`.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.166593.
+- Fold scores: Best raw configuration (`men_round_gate_mode=round_lte`, `men_round_threshold=1`, `men_gate_iteration_71_probability_weight=0.24`) yields 2021=0.181608, 2022=0.189056, 2023=0.174500, 2024=0.153312, 2025=0.134489.
+- Artifacts: `artifacts/iteration_79_iteration_77_men_round_gate_search/validation_summary.json`.
+- Notes: This was an even closer mean near miss, but it improved only 2021 and 2023 versus iteration 77. The men-only rollback still cannot clear the project robustness rule, which points to the remaining gain being more likely on the women side or in a cross-division composition. `uvx ty check` passed on the search script.
+- Next step: Search a women-only localization instead of continuing to force the fix through the men branch.
+
+### 2026-03-13 13:42 UTC - Women Probability-Gap Gate On Iteration 77
+
+- Hypothesis: Iteration 77's remaining gap may live on the women side, where a higher iteration 71 weight could still be valuable on low-disagreement rows without giving back the accepted men-side gains, so a women-only probability-gap gate can outperform the fixed global women weight.
+- Data window: Same as iteration 77.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 77, with men fixed at the accepted `0.29` iteration 71 weight, women defaulting to `0.24`, and a women-only probability-gap gate that raises the iteration 71 weight on selected rows.
+- LightGBM config: Same source models and calibrators as iteration 77. The search grid uses `women_gate_mode in {low_gap, high_gap}`, `women_gap_threshold in {0.01, 0.02, 0.03, 0.04, 0.05}`, and `women_gate_iteration_71_probability_weight in {0.25, 0.26, 0.27, 0.28, 0.29}`.
+- Mean Brier: Accepted. Best mean Brier 0.166546.
+- Fold scores: Best configuration (`women_gate_mode=low_gap`, `women_gap_threshold=0.05`, `women_gate_iteration_71_probability_weight=0.29`) yields 2021=0.181609, 2022=0.189030, 2023=0.174476, 2024=0.153185, 2025=0.134430.
+- Artifacts: `artifacts/iteration_80_iteration_77_women_gap_gate_search/validation_summary.json`.
+- Notes: This candidate lowers the mean Brier versus iteration 77 and improves all 5 folds. The winning change is asymmetric and selective: keep the accepted men setup intact, but restore more iteration 71 influence for women on low-gap rows. `uvx ty check` passed on the search script.
+- Next step: Freeze the accepted women-gap gate into a dedicated non-search script and promote it to the new active benchmark.
+
+### 2026-03-13 13:44 UTC - Fixed Women Probability-Gap Gate From Iteration 80
+
+- Hypothesis: The accepted women-gap search result from iteration 80 should reproduce exactly when moved into a dedicated fixed script, so the new best model is available as a stable benchmark rather than living only in a search artifact.
+- Data window: Same as iteration 77.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 80, with men fixed at `iteration_71_probability_weight=0.29`, women defaulting to `0.24`, and women rows with `abs(iteration_71_probability - iteration_69_probability) <= 0.05` using `women_gate_iteration_71_probability_weight=0.29`.
+- LightGBM config: Same source models and calibrators as iteration 80. Only the search loop is removed.
+- Mean Brier: 0.166546.
+- Fold scores: 2021=0.181609, 2022=0.189030, 2023=0.174476, 2024=0.153185, 2025=0.134430.
+- Artifacts: `artifacts/iteration_81_iteration_80_women_gap_gate/validation_summary.json`.
+- Notes: This reproduces the accepted search result exactly and becomes the new current best model. It improves all 5 folds versus iteration 77. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
+- Next step: Carry iteration 81 forward as the active benchmark for any further work.
