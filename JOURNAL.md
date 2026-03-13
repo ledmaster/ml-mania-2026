@@ -986,3 +986,16 @@
 - Artifacts: `artifacts/iteration_76_iteration_73_division_specific_probability_blend_search/validation_summary.json`.
 - Notes: This candidate lowers the mean Brier versus iteration 73 and improves 4 of 5 folds, missing only 2025. The important correction was asymmetry: men benefit from a higher iteration 71 probability weight while women need a slightly lower one. `uvx ruff check` and `uvx ty check` passed on the new search script.
 - Next step: Freeze the accepted men/women split into a dedicated non-search script and promote it to the new active benchmark.
+
+### 2026-03-13 13:26 UTC - Fixed Division-Specific Probability Blend From Iteration 76
+
+- Hypothesis: The accepted division-specific search result from iteration 76 should reproduce exactly when moved into a dedicated fixed script, so the new best model is available as a stable benchmark instead of living only inside a search artifact.
+- Data window: Same as iteration 73.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 76, with fixed source-model weights `iteration_38=0.020`, `iteration_49=0.015`, `iteration_41=0.010`, plus a division-specific final probability blend using `men_iteration_71_probability_weight=0.29` and `women_iteration_71_probability_weight=0.24`.
+- LightGBM config: Same source models and calibrators as iteration 76. Only the search loop is removed.
+- Mean Brier: 0.166594.
+- Fold scores: 2021=0.181618, 2022=0.189056, 2023=0.174500, 2024=0.153307, 2025=0.134488.
+- Artifacts: `artifacts/iteration_77_iteration_76_division_specific_probability_blend/validation_summary.json`.
+- Notes: This reproduces the accepted search result exactly and becomes the new current best model. It improves 2021, 2022, 2023, and 2024 versus iteration 73, with only 2025 slightly worse. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
+- Next step: Carry iteration 77 forward as the active benchmark for any further work.
