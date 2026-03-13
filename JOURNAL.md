@@ -1077,3 +1077,328 @@
 - Artifacts: `artifacts/iteration_83_iteration_82_women_gap_gate/validation_summary.json`.
 - Notes: This reproduces the accepted search result exactly and becomes the new current best model. It improves 2021, 2022, 2024, and 2025 versus iteration 81, with only 2023 slightly worse. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
 - Next step: Carry iteration 83 forward as the active benchmark for any further work.
+
+### 2026-03-13 14:03 UTC - Men Round Gate Search On Iteration 83
+
+- Hypothesis: The remaining miss after iteration 83 may be concentrated in a men-only bracket segment, so lowering the men iteration 71 probability weight only for selected rounds could improve the mean without disturbing the accepted women gate.
+- Data window: Same as iteration 83.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 83, with men fixed at `0.29`, women defaulting to `0.24`, women low-gap rows using `0.35`, and a new men-only round gate on the final probability blend.
+- LightGBM config: Same source models and calibrators as iteration 83; searched men round-gate mode, round cutoff, and gated men iteration 71 probability weight.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.166474.
+- Fold scores: Best raw configuration (`men_round_gate_mode=round_lte`, `men_round_threshold=1`, `men_gate_iteration_71_probability_weight=0.18`) yields 2021=0.181555, 2022=0.188946, 2023=0.174583, 2024=0.152942, 2025=0.134345.
+- Artifacts: `artifacts/iteration_84_iteration_83_men_round_gate_search/validation_summary.json`.
+- Notes: This is a tiny mean improvement versus iteration 83, but it improves only 2021 and 2023, so it fails the 4-of-5 rule.
+- Next step: Shift the next search back to the women branch instead of further localizing the men side.
+
+### 2026-03-13 14:06 UTC - Women Gap-Gate Weight Extension On Iteration 83
+
+- Hypothesis: The accepted women low-gap gate from iteration 83 may still be underweighting iteration 71, so extending the gated women weight range farther upward could produce another accepted improvement.
+- Data window: Same as iteration 83.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 83, keeping men fixed at `0.29`, women defaulting to `0.24`, and searching a stronger women-only low-gap override.
+- LightGBM config: Same source models and calibrators as iteration 83; searched the women low-gap threshold and the gated women iteration 71 probability weight beyond the iteration 82 boundary.
+- Mean Brier: Accepted. Best mean Brier 0.166247.
+- Fold scores: Best configuration (`women_gate_mode=low_gap`, `women_gap_threshold=0.055`, `women_gate_iteration_71_probability_weight=0.6`) yields 2021=0.181531, 2022=0.188722, 2023=0.174816, 2024=0.152116, 2025=0.134051.
+- Artifacts: `artifacts/iteration_85_iteration_83_women_gap_gate_weight_extension_search/validation_summary.json`.
+- Notes: This lowers the mean Brier versus iteration 83 and improves 2021, 2022, 2024, and 2025, missing only 2023. The women gate still had material headroom.
+- Next step: Keep pushing the same women low-gap family while the accepted point remains on the search boundary.
+
+### 2026-03-13 14:09 UTC - Second Women Gap-Gate Weight Extension On Iteration 85
+
+- Hypothesis: The accepted iteration 85 women gate still finished on the weight ceiling, so another extension in the same direction may unlock more gain without changing the model family.
+- Data window: Same as iteration 85.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 85, with men fixed at `0.29`, women defaulting to `0.24`, and a stronger women low-gap override.
+- LightGBM config: Same source models and calibrators as iteration 85; searched a tighter low-gap threshold range with larger women gate weights.
+- Mean Brier: Accepted. Best mean Brier 0.165992.
+- Fold scores: Selected configuration (`women_gate_mode=low_gap`, `women_gap_threshold=0.0525`, `women_gate_iteration_71_probability_weight=1.0`) yields 2021=0.181077, 2022=0.188729, 2023=0.174733, 2024=0.151733, 2025=0.133690.
+- Artifacts: `artifacts/iteration_86_iteration_85_women_gap_gate_weight_extension_search/validation_summary.json`.
+- Notes: This lowers the mean Brier versus iteration 85 and improves 2021, 2023, 2024, and 2025, missing only 2022. The best accepted point fully trusts iteration 71 on low-gap women rows. The raw best mean (`0.165992`) improved fewer folds and was not selected.
+- Next step: Hold the low-gap women override fixed and search the default women weight outside the gate.
+
+### 2026-03-13 14:14 UTC - Women Default Weight Search On Iteration 86
+
+- Hypothesis: Once low-gap women rows fully trust iteration 71, the remaining miss may come from the default women weight outside that gate, so a small rollback there could improve the rest of the women surface.
+- Data window: Same as iteration 86.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 86, with men fixed at `0.29`, women low-gap rows using `1.0`, and a searched default women iteration 71 probability weight for rows above the gap threshold.
+- LightGBM config: Same source models and calibrators as iteration 86; searched `women_gap_threshold` and `women_default_iteration_71_probability_weight`.
+- Mean Brier: Accepted. Best mean Brier 0.165738.
+- Fold scores: Best configuration (`women_gap_threshold=0.054`, `women_default_iteration_71_probability_weight=0.12`) yields 2021=0.181003, 2022=0.187986, 2023=0.174669, 2024=0.151202, 2025=0.133829.
+- Artifacts: `artifacts/iteration_87_iteration_86_women_default_weight_search/validation_summary.json`.
+- Notes: This lowers the mean Brier versus iteration 86 and improves 2021, 2022, 2023, and 2024, missing only 2025. A small women default rollback outside the low-gap gate is better than the previous all-or-nothing extension.
+- Next step: Probe whether the women default should be pushed even lower.
+
+### 2026-03-13 14:17 UTC - Women Default Weight Extension On Iteration 87
+
+- Hypothesis: The accepted iteration 87 women default weight may still be too high, so extending the default women search toward zero could recover more average Brier.
+- Data window: Same as iteration 87.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 87, with the iteration 86 low-gap women override preserved and only the default women probability blend outside the gate retuned.
+- LightGBM config: Same source models and calibrators as iteration 87; extended the search toward lower default women iteration 71 weights.
+- Mean Brier: No accepted configuration. Best raw mean Brier 0.165625.
+- Fold scores: Best raw configuration (`women_gap_threshold=0.054`, `women_default_iteration_71_probability_weight=0.0`) yields 2021=0.180936, 2022=0.187543, 2023=0.174408, 2024=0.151268, 2025=0.133972.
+- Artifacts: `artifacts/iteration_88_iteration_87_women_default_weight_extension_search/validation_summary.json`.
+- Notes: This is a mean improvement versus iteration 87, but it improves only 2021, 2022, and 2023, so it fails the 4-of-5 rule.
+- Next step: Re-evaluate the current benchmark on the official scoring surface before spending more cycles inside the old full-row metric.
+
+### 2026-03-13 14:31 UTC - Official-Score Women Default Weight Search On Iteration 87
+
+- Hypothesis: Once validation excludes actual First Four rows to match official Stage 2 scoring, the accepted iteration 87 women default blend may no longer be optimal, and a small official-score retune may produce a cleaner benchmark for the late-stage search.
+- Data window: Same as iteration 87.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 87, but fold scoring excludes rows with `first_four_pair_flag == 1` to mirror the official competition surface.
+- LightGBM config: Same source models and calibrators as iteration 87; searched `women_gap_threshold` and `women_default_iteration_71_probability_weight` under the official-score mask.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160588 versus official benchmark 0.160712.
+- Fold scores: Best raw configuration (`women_gap_threshold=0.054`, `women_default_iteration_71_probability_weight=0.0`) yields 2021=0.181030, 2022=0.184365, 2023=0.170654, 2024=0.141606, 2025=0.125284.
+- Artifacts: `artifacts/iteration_90_iteration_87_official_play_in_excluded_women_default_weight_search/validation_summary.json`.
+- Notes: This establishes the official-score branch and confirms that the official 2021-2025 mean is materially lower than the old full-row metric, but the best raw point improves only 2021, 2022, and 2023, so it is rejected.
+- Next step: Test whether a probability recalibration on the official branch is stronger than another direct weight sweep.
+
+### 2026-03-13 14:36 UTC - Official Calibration Women Default Weight Search
+
+- Hypothesis: A calibration-aware branch may want a different women default weight under official scoring than the direct iteration 87 probability-routing branch.
+- Data window: Same as iteration 87.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same source-model family as the official iteration 87 branch, but benchmarked through the calibration-specific path used in this search script.
+- LightGBM config: Same underlying LightGBM source models; searched `women_gap_threshold` and `women_default_iteration_71_probability_weight` against the calibration-specific benchmark.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.161175 versus benchmark 0.161233.
+- Fold scores: Best raw configuration (`women_gap_threshold=0.054`, `women_default_iteration_71_probability_weight=0.0`) yields 2021=0.183975, 2022=0.183693, 2023=0.170088, 2024=0.141923, 2025=0.126199.
+- Artifacts: `artifacts/iteration_91_iteration_87_official_calibration_women_default_weight_search/validation_summary.json`.
+- Notes: This branch is worse than the simpler official iteration 90 routing benchmark even before applying the acceptance rule, so it is not a promising direction.
+- Next step: Return to direct probability routing and test whether the women adjustment should vary by round.
+
+### 2026-03-13 14:43 UTC - Official Women Round-Segment Search On Iteration 90
+
+- Hypothesis: The official-score women default rollback may be useful only in early rounds, so splitting the women correction by round could rescue the missed folds from iteration 90.
+- Data window: Same as iteration 90.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 90, with an early/late women round split layered onto the official probability routing.
+- LightGBM config: Same source models and calibrators as iteration 90; searched `women_gap_threshold`, `women_round_cutoff`, `women_early_iteration_71_probability_weight`, and `women_late_iteration_71_probability_weight`.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160657.
+- Fold scores: Best raw configuration (`women_gap_threshold=0.054`, `women_round_cutoff=3`, `women_early_iteration_71_probability_weight=0.0`, `women_late_iteration_71_probability_weight=0.12`) yields 2021=0.181188, 2022=0.184497, 2023=0.170712, 2024=0.141606, 2025=0.125284.
+- Artifacts: `artifacts/iteration_92_iteration_90_women_round_segment_search/validation_summary.json`.
+- Notes: The round segmentation does not solve the fold tradeoff and improves only 2022 and 2023 versus the official benchmark.
+- Next step: Try a constrained probability recalibrator instead of more hand-routed women-only gates.
+
+### 2026-03-13 14:46 UTC - Official Constrained Probability Calibrator Search On Iteration 90
+
+- Hypothesis: A tiny constrained meta-calibrator on the benchmark probabilities, division, and disagreement features may beat manual gate tables under official scoring.
+- Data window: Same as iteration 90.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Official iteration 90 benchmark probabilities plus compact calibration features derived from logits, disagreement magnitude, and division context.
+- LightGBM config: The source LightGBM models are unchanged; searched small logistic-calibration feature sets and regularization strengths on top of the fixed benchmark probabilities.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.163092.
+- Fold scores: Best raw configuration (`feature_set=logit_gap_division`, `regularization_c=0.1`) yields 2021=0.181099, 2022=0.184603, 2023=0.177473, 2024=0.144614, 2025=0.127671.
+- Artifacts: `artifacts/iteration_93_iteration_90_constrained_probability_calibrator_search/validation_summary.json`.
+- Notes: Even the best constrained calibrator badly overfits and is materially worse than the official benchmark.
+- Next step: Drop the calibrator detour and test whether the official scoring surface prefers a different training-side women default branch.
+
+### 2026-03-13 14:49 UTC - Official Training-Side Women Default Weight Search
+
+- Hypothesis: The official score may prefer a different women default probability weight when the branch is rebuilt from the training-side variant rather than the current routing benchmark.
+- Data window: Same as iteration 87.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same training-side branch as the iteration 87 family, re-evaluated under official scoring with a searched women default weight.
+- LightGBM config: Same source models and calibrators as the training-side branch; searched `women_gap_threshold` and `women_default_iteration_71_probability_weight`.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160934 versus branch benchmark 0.161079.
+- Fold scores: Best raw configuration (`women_gap_threshold=0.055`, `women_default_iteration_71_probability_weight=0.0`) yields 2021=0.183605, 2022=0.182658, 2023=0.169781, 2024=0.143995, 2025=0.124629.
+- Artifacts: `artifacts/iteration_94_iteration_87_official_training_women_default_weight_search/validation_summary.json`.
+- Notes: This branch improves its own local benchmark but remains worse than the direct iteration 90 official-routing branch, so it is not carried forward.
+- Next step: Test the team feedback idea of a women-only corrective blend using older accepted probability sources.
+
+### 2026-03-13 14:54 UTC - Official Women Corrective Probability Blend Search On Iteration 90
+
+- Hypothesis: Women rows may still need a small corrective blend from older accepted probability sources, especially for the 2023 miss highlighted in the external review.
+- Data window: Same as iteration 90.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Official iteration 90 benchmark probabilities with an optional women-only corrective blend from the iteration 53 and iteration 44 probability branches.
+- LightGBM config: Same source models and calibrators as iteration 90; searched women-only scope switches and small additive `iteration_53` and `iteration_44` probability weights.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160712.
+- Fold scores: Best raw configuration (`women_scope=all_women`, `iteration_53_probability_weight=0.0`, `iteration_44_probability_weight=0.0`) yields 2021=0.181099, 2022=0.184863, 2023=0.170932, 2024=0.141536, 2025=0.125132.
+- Artifacts: `artifacts/iteration_95_iteration_90_women_corrective_probability_blend_search/validation_summary.json`.
+- Notes: The search collapses back to the benchmark with zero corrective weight, so the tested women-only additive blend is not useful on the official branch.
+- Next step: Replace the two-regime women routing with a larger official-score gap table.
+
+### 2026-03-13 15:05 UTC - Official Women Three-Regime Gap Search On Iteration 90
+
+- Hypothesis: The official women surface likely wants more than a single gap cutoff, so a three-regime women gap table can absorb the remaining tradeoff more cleanly than one default weight.
+- Data window: Same as iteration 90.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 90, but the women branch uses low-gap, mid-gap, and high-gap routing under official scoring.
+- LightGBM config: Same source models and calibrators as iteration 90; searched `women_low_gap_threshold`, `women_mid_gap_threshold`, `women_mid_gap_iteration_71_probability_weight`, and `women_high_gap_iteration_71_probability_weight`.
+- Mean Brier: Accepted. Best selected mean Brier 0.160663.
+- Fold scores: Selected configuration (`women_low_gap_threshold=0.054`, `women_mid_gap_threshold=0.065`, `women_mid_gap_iteration_71_probability_weight=0.0`, `women_high_gap_iteration_71_probability_weight=0.2`) yields 2021=0.180852, 2022=0.185041, 2023=0.170809, 2024=0.141521, 2025=0.125091.
+- Artifacts: `artifacts/iteration_96_iteration_90_official_women_three_regime_gap_search/validation_summary.json`.
+- Notes: This lowers the mean official Brier versus iteration 90 and improves 2021, 2023, 2024, and 2025, missing only 2022. The raw best mean (`0.160616`) improved only 2021, 2022, and 2023 and was rejected.
+- Next step: Extend the women table by splitting the high-gap tail again.
+
+### 2026-03-13 15:10 UTC - Official Women Extreme-Gap Search On Iteration 96
+
+- Hypothesis: The accepted three-regime women table from iteration 96 may still be too coarse in the far tail, so a separate extreme-gap women bucket could produce another accepted improvement.
+- Data window: Same as iteration 96.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 96, with the women gap table extended to include a separate extreme-gap regime.
+- LightGBM config: Same source models and calibrators as iteration 96; searched `women_high_gap_threshold`, `women_high_gap_iteration_71_probability_weight`, and `women_extreme_gap_iteration_71_probability_weight`.
+- Mean Brier: Accepted. Best mean Brier 0.160556.
+- Fold scores: Best configuration (`women_high_gap_threshold=0.08`, `women_high_gap_iteration_71_probability_weight=0.04`, `women_extreme_gap_iteration_71_probability_weight=0.28`) yields 2021=0.180838, 2022=0.184410, 2023=0.170799, 2024=0.141488, 2025=0.125244.
+- Artifacts: `artifacts/iteration_97_iteration_96_official_women_extreme_gap_search/validation_summary.json`.
+- Notes: This lowers the mean official Brier versus iteration 96 and improves 2021, 2022, 2023, and 2024, missing only 2025.
+- Next step: Retune the men side against the stronger women table instead of only pushing the women tail farther.
+
+### 2026-03-13 15:14 UTC - Official Men Weight Search On Iteration 97
+
+- Hypothesis: After the accepted women-table improvements, the remaining miss may come from the global men weight, so a men-only retune could clear the next acceptance threshold.
+- Data window: Same as iteration 97.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 97, with only the men iteration 71 probability weight searched.
+- LightGBM config: Same source models and calibrators as iteration 97; searched the global men iteration 71 probability weight.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160457.
+- Fold scores: Best raw configuration (`men_iteration_71_probability_weight=0.4`) yields 2021=0.180446, 2022=0.184128, 2023=0.170854, 2024=0.141360, 2025=0.125496.
+- Artifacts: `artifacts/iteration_98_iteration_97_official_men_weight_search/validation_summary.json`.
+- Notes: This is a strong mean improvement versus iteration 97, but it improves only 2021, 2022, and 2024, so it fails the 4-of-5 rule.
+- Next step: Let men and women move together in a small joint search rather than forcing a single men-only change.
+
+### 2026-03-13 15:19 UTC - Official Joint Men-Women Gap Search On Iteration 97
+
+- Hypothesis: The next accepted improvement likely requires a coupled men/women move, with a modest men rollback and a slightly more aggressive women extreme-gap rule.
+- Data window: Same as iteration 97.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 97, with the men global weight and the women high-gap and extreme-gap tail weights searched jointly.
+- LightGBM config: Same source models and calibrators as iteration 97; searched `men_iteration_71_probability_weight`, `women_high_gap_threshold`, `women_high_gap_iteration_71_probability_weight`, and `women_extreme_gap_iteration_71_probability_weight`.
+- Mean Brier: Accepted. Best selected mean Brier 0.160494.
+- Fold scores: Selected configuration (`men_iteration_71_probability_weight=0.34`, `women_high_gap_threshold=0.08`, `women_high_gap_iteration_71_probability_weight=0.0`, `women_extreme_gap_iteration_71_probability_weight=0.24`) yields 2021=0.180693, 2022=0.184146, 2023=0.170790, 2024=0.141445, 2025=0.125396.
+- Artifacts: `artifacts/iteration_99_iteration_97_official_joint_men_women_gap_search/validation_summary.json`.
+- Notes: This lowers the mean official Brier versus iteration 97 and improves 2021, 2022, 2023, and 2024, missing only 2025. The raw best mean (`0.160405`) improved only 2021, 2022, and 2024 and was rejected.
+- Next step: Try the external leaf-logistic calibrator idea before spending more budget on manual routing tables.
+
+### 2026-03-13 15:25 UTC - Official Leaf-Logistic Calibrator Search On Iteration 99
+
+- Hypothesis: The current stack may benefit from a LightGBM leaf-index logistic calibrator, matching the recent March Mania writeup pattern highlighted in the external review.
+- Data window: Same as iteration 99.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Official iteration 99 benchmark probabilities plus nested OOF LightGBM leaf-index features and compact bracket context.
+- LightGBM config: The source LightGBM margin models are unchanged; searched logistic regularization over the leaf-feature calibrator.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.171696.
+- Fold scores: Best raw configuration (`regularization_c=0.01`) yields 2021=0.192388, 2022=0.195480, 2023=0.208424, 2024=0.140000, 2025=0.122190.
+- Artifacts: `artifacts/iteration_100_iteration_99_official_leaf_logistic_calibrator_search/validation_summary.json`.
+- Notes: The leaf calibrator overfits badly and is not competitive with the hand-routed benchmark despite helping 2024 and 2025.
+- Next step: Return to the strong routing family and fine-search the joint men/women table instead.
+
+### 2026-03-13 15:28 UTC - Official Joint Men-Women Gap Fine Search On Iteration 99
+
+- Hypothesis: The accepted iteration 99 routing table is close enough that a tighter local joint search may uncover a cleaner accepted point without changing model structure.
+- Data window: Same as iteration 99.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 99, with a finer local search over the men weight and women extreme-gap settings.
+- LightGBM config: Same source models and calibrators as iteration 99; searched a narrower neighborhood around the accepted joint men/women routing table.
+- Mean Brier: Accepted. Best selected mean Brier 0.160489.
+- Fold scores: Selected configuration (`men_iteration_71_probability_weight=0.35`, `women_high_gap_threshold=0.08`, `women_high_gap_iteration_71_probability_weight=0.0`, `women_extreme_gap_iteration_71_probability_weight=0.22`) yields 2021=0.180670, 2022=0.184127, 2023=0.170785, 2024=0.141441, 2025=0.125419.
+- Artifacts: `artifacts/iteration_101_iteration_99_official_joint_men_women_gap_fine_search/validation_summary.json`.
+- Notes: This lowers the mean official Brier versus iteration 99 and improves 2021, 2022, 2023, and 2024, missing only 2025. The raw best mean (`0.160415`) again failed the 4-of-5 rule.
+- Next step: Replace the single men weight with a two-regime men gap table.
+
+### 2026-03-13 15:31 UTC - Official Men Gap-Weight Search On Iteration 101
+
+- Hypothesis: The men side likely wants different iteration 71 weights in low-gap and high-gap rows, so a two-regime men table can beat the single-weight iteration 101 benchmark.
+- Data window: Same as iteration 101.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 101, with a two-regime men gap split layered onto the accepted official women table.
+- LightGBM config: Same source models and calibrators as iteration 101; searched `men_gap_threshold`, `men_low_gap_iteration_71_probability_weight`, and `men_high_gap_iteration_71_probability_weight`.
+- Mean Brier: Accepted. Best selected mean Brier 0.160431.
+- Fold scores: Selected configuration (`men_gap_threshold=0.04`, `men_low_gap_iteration_71_probability_weight=0.42`, `men_high_gap_iteration_71_probability_weight=0.38`) yields 2021=0.180473, 2022=0.184051, 2023=0.170767, 2024=0.141355, 2025=0.125507.
+- Artifacts: `artifacts/iteration_102_iteration_101_official_men_gap_weight_search/validation_summary.json`.
+- Notes: This lowers the mean official Brier versus iteration 101 and improves 2021, 2022, 2023, and 2024, missing only 2025. The raw best mean (`0.160427`) improved only 2021, 2022, and 2024 and was rejected.
+- Next step: Check whether men need a third regime rather than another joint search immediately.
+
+### 2026-03-13 15:34 UTC - Official Men Three-Regime Gap Search On Iteration 102
+
+- Hypothesis: The accepted two-regime men table from iteration 102 may still be too coarse, so a mid-gap men bucket could recover more mean Brier.
+- Data window: Same as iteration 102.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 102, with a three-regime men gap table replacing the accepted two-regime split.
+- LightGBM config: Same source models and calibrators as iteration 102; searched `men_mid_gap_threshold`, `men_mid_gap_iteration_71_probability_weight`, and `men_high_gap_iteration_71_probability_weight`.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160432.
+- Fold scores: Best raw configuration (`men_mid_gap_threshold=0.05`, `men_mid_gap_iteration_71_probability_weight=0.34`, `men_high_gap_iteration_71_probability_weight=0.42`) yields 2021=0.180510, 2022=0.184140, 2023=0.170715, 2024=0.141306, 2025=0.125491.
+- Artifacts: `artifacts/iteration_103_iteration_102_official_men_three_regime_gap_search/validation_summary.json`.
+- Notes: The mean is nearly flat, but the candidate improves only 2023, 2024, and 2025, so it fails the 4-of-5 rule.
+- Next step: Hold the men split fixed and fine-search the women extreme-gap tail.
+
+### 2026-03-13 15:37 UTC - Official Women Extreme-Gap Fine Search On Iteration 102
+
+- Hypothesis: The remaining miss after iteration 102 may be in the women extreme-gap tail, so a finer women-only search around the accepted weights could clear another accepted step.
+- Data window: Same as iteration 102.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 102, with the men two-regime table fixed and only the women high-gap and extreme-gap tail retuned.
+- LightGBM config: Same source models and calibrators as iteration 102; searched `women_high_gap_threshold`, `women_high_gap_iteration_71_probability_weight`, and `women_extreme_gap_iteration_71_probability_weight` in a narrow local neighborhood.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160424.
+- Fold scores: Best raw configuration (`women_high_gap_threshold=0.08`, `women_high_gap_iteration_71_probability_weight=0.0`, `women_extreme_gap_iteration_71_probability_weight=0.26`) yields 2021=0.180448, 2022=0.184037, 2023=0.170787, 2024=0.141339, 2025=0.125507.
+- Artifacts: `artifacts/iteration_104_iteration_102_official_women_extreme_gap_fine_search/validation_summary.json`.
+- Notes: This slightly beats the mean benchmark but improves only 2021, 2022, and 2024, so it is rejected.
+- Next step: Run a final joint fine search over the strongest men and women knobs together.
+
+### 2026-03-13 15:39 UTC - Official Joint Men-Women Fine Search On Iteration 102
+
+- Hypothesis: The current official benchmark is close enough that one more joint fine search over the strongest men and women routing knobs may find the next accepted point.
+- Data window: Same as iteration 102.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 102, with a joint search over the men two-regime gap table and the women extreme-gap tail while keeping the accepted women low/mid/high routing fixed.
+- LightGBM config: Same source models and calibrators as iteration 102; searched `men_gap_threshold`, `men_low_gap_iteration_71_probability_weight`, `men_high_gap_iteration_71_probability_weight`, and `women_extreme_gap_iteration_71_probability_weight`.
+- Mean Brier: Accepted. Best selected official-score mean Brier 0.160409.
+- Fold scores: Best configuration (`men_gap_threshold=0.04`, `men_low_gap_iteration_71_probability_weight=0.44`, `men_high_gap_iteration_71_probability_weight=0.36`, `women_extreme_gap_iteration_71_probability_weight=0.26`) yields 2021=0.180428, 2022=0.184088, 2023=0.170742, 2024=0.141309, 2025=0.125480.
+- Artifacts: `artifacts/iteration_105_iteration_102_official_joint_men_women_fine_search/validation_summary.json`.
+- Notes: This lowers the mean official Brier versus iteration 102 and improves 2021, 2023, 2024, and 2025, missing only 2022. The raw best mean (`0.160406`) improved only 2021, 2022, and 2024 and was rejected.
+- Next step: Freeze this routing table into a dedicated benchmark, then test a tiny benchmark-probability recalibrator and one more men-table refinement.
+
+### 2026-03-13 15:43 UTC - Official Benchmark-Probability Calibrator Search On Iteration 105
+
+- Hypothesis: A very small logistic recalibrator on the accepted iteration 105 benchmark probability plus context may beat the hand-tuned routing table without changing the underlying source models.
+- Data window: Same as iteration 105.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Accepted iteration 105 benchmark probabilities plus compact calibration features from logits, disagreement, round, and division context.
+- LightGBM config: Source LightGBM models unchanged; searched small logistic feature sets, regularization, and whether calibration was fit only on official rows.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.162495.
+- Fold scores: Best raw configuration (`feature_set=logit_gap_context`, `regularization_c=0.1`, `official_only_calibration=false`) yields 2021=0.180428, 2022=0.179719, 2023=0.179099, 2024=0.145159, 2025=0.128072.
+- Artifacts: `artifacts/iteration_106_iteration_105_official_benchmark_probability_calibrator_search/validation_summary.json`.
+- Notes: Even the cheapest benchmark-probability recalibrator is materially worse than the accepted routing table.
+- Next step: Return to direct routing and try one more men-side split after the accepted threshold.
+
+### 2026-03-13 15:45 UTC - Official Men Post-Threshold Split Search On Iteration 105
+
+- Hypothesis: The accepted iteration 105 men table may still hide one more gain if the post-threshold region is split again without touching the women settings.
+- Data window: Same as iteration 105.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 105, with an extra men post-threshold split layered onto the accepted women routing.
+- LightGBM config: Same source models and calibrators as iteration 105; searched `men_mid_gap_threshold`, `men_mid_gap_iteration_71_probability_weight`, and `men_high_gap_iteration_71_probability_weight`.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160402.
+- Fold scores: Best raw configuration (`men_mid_gap_threshold=0.045`, `men_mid_gap_iteration_71_probability_weight=0.34`, `men_high_gap_iteration_71_probability_weight=0.42`) yields 2021=0.180335, 2022=0.184026, 2023=0.170824, 2024=0.141260, 2025=0.125563.
+- Artifacts: `artifacts/iteration_107_iteration_105_official_men_post_threshold_split_search/validation_summary.json`.
+- Notes: This is the best raw mean in the late official branch, but it improves only 2021, 2022, and 2024, so it is rejected by the 4-of-5 rule.
+- Next step: Confirm the remaining fixed source-model blend weight is already at its local optimum before freezing the benchmark.
+
+### 2026-03-13 15:55 UTC - Official Iteration 41 Weight Search On Iteration 105
+
+- Hypothesis: The remaining fixed `iteration_41` source-model weight might still be slightly mistuned even though the routing table appears close to saturated.
+- Data window: Same as iteration 105.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 105, with only the fixed `iteration_41` contribution to the upstream source-probability blend searched.
+- LightGBM config: Same source models and calibrators as iteration 105; searched `iteration_41_weight` while rebuilding the cached upstream probabilities for each candidate.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160409.
+- Fold scores: Best raw configuration (`iteration_41_weight=0.01`) yields 2021=0.180428, 2022=0.184088, 2023=0.170742, 2024=0.141309, 2025=0.125480.
+- Artifacts: `artifacts/iteration_108_iteration_105_official_iteration41_weight_search/validation_summary.json`.
+- Notes: The search lands exactly on the existing benchmark value, so the current `iteration_41` weight is already locally optimal in this family.
+- Next step: Freeze iteration 105 into a dedicated fixed benchmark and carry it forward as the current official model.
+
+### 2026-03-13 16:37 UTC - Fixed Official Joint Men-Women Blend From Iteration 105
+
+- Hypothesis: The accepted iteration 105 official routing table should reproduce exactly when moved into a dedicated fixed script, so the best official benchmark no longer depends on the search loop or selection artifact.
+- Data window: Same as iteration 105.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 105, with fixed source-model weights `iteration_38=0.020`, `iteration_49=0.015`, `iteration_41=0.010`, men using `men_gap_threshold=0.04`, `men_low_gap_iteration_71_probability_weight=0.44`, `men_high_gap_iteration_71_probability_weight=0.36`, and women keeping the accepted low/mid/high official table plus `women_extreme_gap_iteration_71_probability_weight=0.26`.
+- LightGBM config: Same source models and calibrators as iteration 105. Only the search loop is removed.
+- Mean Brier: 0.160409.
+- Fold scores: 2021=0.180428, 2022=0.184088, 2023=0.170742, 2024=0.141309, 2025=0.125480.
+- Artifacts: `artifacts/iteration_109_iteration_105_official_joint_men_women_blend/validation_summary.json`.
+- Notes: This reproduces the accepted iteration 105 search result exactly and becomes the new current best official benchmark. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
+- Next step: Carry iteration 109 forward as the active official benchmark for any further research.
