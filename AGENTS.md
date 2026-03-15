@@ -12,7 +12,7 @@
 - Stage 2 requires predictions for every possible team matchup in 2026, not just the final tournament field.
 - The local data description says the current-season files are complete through February 4, 2026. If a task depends on fresher competition data, verify whether the local files have been updated before modeling.
 - Competition-host refreshes matter for current-season features: expect one final full refresh on Selection Sunday or the following morning, and treat late-week `DayNum=132` Massey updates as valid pre-deadline inputs when they become available.
-- ONLY STOP WHEN YOU REACH THE STOP CONDITION SET BY THE USER: As we get deeper into research, it's expected that we will have many iterations without progress in our metric. This is completely normal. Don't get discouraged by it and just look for new angles and unexplored approaches. 
+- ONLY STOP/END THE TURN WHEN YOU REACH THE STOP CONDITION SET BY THE USER: As we get deeper into research, it's expected that we will have many iterations without progress in our metric. This is completely normal. Don't get discouraged by it and just look for new angles and unexplored approaches. 
 
 ## Evaluation And Validation
 
