@@ -1441,3 +1441,16 @@
 - Artifacts: `artifacts/iteration_112_iteration_111_official_men_context_high_gap_gate_search/validation_summary.json`.
 - Notes: The context gate improves only 2021, 2022, and 2024 versus iteration 111, so it misses the 4-of-5 rule even though the raw mean is better. The attempted bridge between the `2022`-friendly and `2025`-friendly men families is still too crude in this context. `uvx ruff check` and `uvx ty check` passed on the search script.
 - Next step: Move the next search upstream and jointly retune the fixed source-model blend weights under the accepted iteration 111 routing.
+
+### 2026-03-15 23:45 UTC - Official Men Expert Context Switch Search On Iteration 111
+
+- Hypothesis: The late official branch now has two complementary men configurations, so selectively switching from the accepted men router to the `2025`-friendly men expert inside targeted contexts may recover the missed fold without touching women or the upstream source blend.
+- Data window: Same as iteration 111.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 111, with women fixed to the accepted routing and men switching between the accepted router and a `2025`-friendly men expert based on `possible_round`, `opening_slot_gap`, and minimum absolute seed gap.
+- LightGBM config: Same source models and calibrators as iteration 111; searched `men_round_cutoff`, `men_opening_gap_max`, and `men_seed_gap_min` for the context switch.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160412.
+- Fold scores: Best raw configuration (`men_round_cutoff=3`, `men_opening_gap_max=1`, `men_seed_gap_min=0`) yields 2021=0.180482, 2022=0.184087, 2023=0.170703, 2024=0.141313, 2025=0.125477.
+- Artifacts: `artifacts/iteration_115_iteration_111_official_men_expert_context_switch_search/validation_summary.json`.
+- Notes: This idea is weaker than the benchmark even before the 4-of-5 rule. The men expert switch improves only 2023 and 2025, while giving back 2021, 2022, and 2024. `uvx ruff check` and `uvx ty check` passed on the search script.
+- Next step: Return to upstream blend retuning, but keep the search narrow enough to finish quickly and explicitly checkpoint progress.
