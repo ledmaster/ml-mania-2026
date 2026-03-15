@@ -1402,3 +1402,29 @@
 - Artifacts: `artifacts/iteration_109_iteration_105_official_joint_men_women_blend/validation_summary.json`.
 - Notes: This reproduces the accepted iteration 105 search result exactly and becomes the new current best official benchmark. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
 - Next step: Carry iteration 109 forward as the active official benchmark for any further research.
+
+### 2026-03-15 22:54 UTC - Official Men Post-Threshold Plus Women Tail Search On Iteration 109
+
+- Hypothesis: The strongest late official near miss was the rejected men post-threshold split, so coupling a narrower men high-gap split with a small women tail retune may recover the missed folds without changing the accepted model family.
+- Data window: Same as iteration 109.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 109, with the accepted men two-regime gap routing extended to a three-regime men table above the `0.04` low-gap cutoff and the women high/extreme tail searched locally.
+- LightGBM config: Same source models and calibrators as iteration 109; searched `men_mid_gap_threshold`, `men_mid_gap_iteration_71_probability_weight`, `men_high_gap_iteration_71_probability_weight`, `women_high_gap_threshold`, `women_high_gap_iteration_71_probability_weight`, and `women_extreme_gap_iteration_71_probability_weight`.
+- Mean Brier: Accepted. Best selected official-score mean Brier 0.160402.
+- Fold scores: Selected configuration (`men_mid_gap_threshold=0.0425`, `men_mid_gap_iteration_71_probability_weight=0.34`, `men_high_gap_iteration_71_probability_weight=0.38`, `women_high_gap_threshold=0.08`, `women_high_gap_iteration_71_probability_weight=0.0`, `women_extreme_gap_iteration_71_probability_weight=0.24`) yields 2021=0.180402, 2022=0.184074, 2023=0.170738, 2024=0.141288, 2025=0.125507.
+- Artifacts: `artifacts/iteration_110_iteration_109_official_men_post_threshold_women_tail_search/validation_summary.json`.
+- Notes: This lowers the mean official Brier versus iteration 109 and improves 2021, 2022, 2023, and 2024, missing only 2025. The raw best mean (`0.160386`) again failed the 4-of-5 rule by improving only 2021, 2022, and 2024, so the accepted point came from the more conservative corner of the search. `uvx ruff check` and `uvx ty check` passed on the search script.
+- Next step: Freeze this routing table into a dedicated benchmark and carry it forward as the new active official model.
+
+### 2026-03-15 22:54 UTC - Fixed Official Joint Men Post-Threshold And Women Tail Blend From Iteration 110
+
+- Hypothesis: The accepted iteration 110 routing table should reproduce exactly when moved into a dedicated fixed script, so the best official benchmark no longer depends on the search loop or selection artifact.
+- Data window: Same as iteration 110.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same as iteration 110, with fixed source-model weights `iteration_38=0.020`, `iteration_49=0.015`, `iteration_41=0.010`, men using `men_low_gap_threshold=0.04`, `men_low_gap_iteration_71_probability_weight=0.44`, `men_mid_gap_threshold=0.0425`, `men_mid_gap_iteration_71_probability_weight=0.34`, `men_high_gap_iteration_71_probability_weight=0.38`, and women using `women_low_gap_threshold=0.054`, `women_mid_gap_threshold=0.065`, `women_high_gap_threshold=0.08`, `women_low_gap_iteration_71_probability_weight=1.0`, `women_mid_gap_iteration_71_probability_weight=0.0`, `women_high_gap_iteration_71_probability_weight=0.0`, and `women_extreme_gap_iteration_71_probability_weight=0.24`.
+- LightGBM config: Same source models and calibrators as iteration 110. Only the search loop is removed.
+- Mean Brier: 0.160402.
+- Fold scores: 2021=0.180402, 2022=0.184074, 2023=0.170738, 2024=0.141288, 2025=0.125507.
+- Artifacts: `artifacts/iteration_111_iteration_110_official_joint_men_post_threshold_women_tail_blend/validation_summary.json`.
+- Notes: This reproduces the accepted iteration 110 search result exactly and becomes the new current best official benchmark. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
+- Next step: Carry iteration 111 forward as the active official benchmark for any further research.
