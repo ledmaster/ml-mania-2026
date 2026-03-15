@@ -1428,3 +1428,16 @@
 - Artifacts: `artifacts/iteration_111_iteration_110_official_joint_men_post_threshold_women_tail_blend/validation_summary.json`.
 - Notes: This reproduces the accepted iteration 110 search result exactly and becomes the new current best official benchmark. `uvx ruff check` and `uvx ty check` passed on the fixed benchmark script.
 - Next step: Carry iteration 111 forward as the active official benchmark for any further research.
+
+### 2026-03-15 23:12 UTC - Official Men Context High-Gap Gate Search On Iteration 111
+
+- Hypothesis: The remaining miss after iteration 111 may live in early-round, tight-slot men rows, so raising the men high-gap `iteration_71` weight only inside that context can recover 2025 without paying the broad 2022 penalty from the more aggressive men family.
+- Data window: Same as iteration 111.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Same completed pipelines as iteration 111, with the accepted routing preserved everywhere except selected men high-gap rows gated by `possible_round` and `opening_slot_gap`.
+- LightGBM config: Same source models and calibrators as iteration 111; searched `men_round_cutoff`, `men_opening_gap_max`, and `men_context_high_gap_iteration_71_probability_weight`.
+- Mean Brier: No accepted configuration. Best raw official-score mean Brier 0.160396.
+- Fold scores: Best raw configuration (`men_round_cutoff=2`, `men_opening_gap_max=1`, `men_context_high_gap_iteration_71_probability_weight=0.42`) yields 2021=0.180332, 2022=0.184064, 2023=0.170776, 2024=0.141259, 2025=0.125550.
+- Artifacts: `artifacts/iteration_112_iteration_111_official_men_context_high_gap_gate_search/validation_summary.json`.
+- Notes: The context gate improves only 2021, 2022, and 2024 versus iteration 111, so it misses the 4-of-5 rule even though the raw mean is better. The attempted bridge between the `2022`-friendly and `2025`-friendly men families is still too crude in this context. `uvx ruff check` and `uvx ty check` passed on the search script.
+- Next step: Move the next search upstream and jointly retune the fixed source-model blend weights under the accepted iteration 111 routing.
