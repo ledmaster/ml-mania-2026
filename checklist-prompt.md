@@ -10,9 +10,7 @@ It's better to test more features and get no improvement than not testing ideas.
 
 You must be exhaustive in your features for each family.
 
-Work and experiment with one item/family at a time. Work autonomously and only stop when you
-have finished the list.
+Complete one item/family at a time. Work autonomously and only stop when you
+have finished the list. Update the checklist and journal as you complete each item, before moving to the next one.
 
 Read AGENTS.md carefully and follow the rules of this repo.
-
-Update the checklist and journal as each iteration finishes
