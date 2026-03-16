@@ -1,62 +1,99 @@
-# Vilnius Notebook Checklist
+- [x] Prior-season compact baseline features
+- [x] Prior-season last-10 momentum features
+- [x] Prior-season Elo features
+- [x] Probability shrink calibration
+- [x] Men two-model ensemble
+- [x] Prior-season detailed net-efficiency features
+- [x] Prior-season detailed four-factors features
+- [x] Second-order schedule-strength features
+- [x] Multi-year trajectory features
+- [x] Compact feature season z-scores
+- [x] Prior-season team-quality features
+- [x] Men selected detailed-stat subset
+- [x] Nested OOF isotonic calibration
+- [x] Men Massey dispersion features
+- [x] Pooled Selection Sunday baseline
+- [x] Pooled Selection Sunday baseline with current-season Massey
+- [x] Pooled Selection Sunday baseline with current-season Elo
+- [x] Pooled Selection Sunday baseline with current-season team quality
 
-Source:
-- `resources/vilnius-ncaa.ipynb`
-
-What looks portable to this repo:
-- one-dimensional spline calibration from predicted margin to win probability
-- the notebook's exact same-season Elo recipe: `base_elo=1000`, `k_factor=100`, `elo_width=400`, no location adjustment
-- the notebook's filtered same-season quality fit on seeded teams plus teams that beat seeded teams, with non-relevant opponents collapsed into a bucket team
-- the notebook's narrower selected-stat subset, which drops the offensive- and defensive-rebound averages from our broader pooled stat block
-
-What does not transfer cleanly:
-- `XGBoost`, notebook-specific hyperparameters, and direct reuse of the notebook training code
-- pandas and statsmodels notebook plumbing as the implementation path
-- visual EDA cells and tournament-only notebook assumptions that are not needed for the Stage 2 pipeline
-
-Acceptance rule for any candidate:
-- Must lower mean validation Brier over the current accepted model.
-- Must improve at least 4 of the 5 walk-forward folds: 2021, 2022, 2023, 2024, 2025.
-
-Current benchmark to beat:
-- `scripts/train_iteration_28_mike_filtered_quality.py`
-- Mean Brier `0.170581`
-
-Experiments to run now:
-
-- [x] Replace iteration 28's bracket-aware logistic calibration with a Vilnius-style nested OOF spline on predicted margin only.
-Result: Rejected in iteration 30. Mean Brier `0.173795`; improved `2/5` folds versus iteration 28.
-Goal: test whether the notebook's one-dimensional spline map outperforms the current bracket-aware logistic map once the regressor and feature stack are fixed.
-
-- [x] Add the Vilnius Elo variant on top of iteration 28.
-Result: Rejected in iteration 31. Mean Brier `0.170745`; improved `2/5` folds versus iteration 28.
-Goal: test whether the notebook's much more aggressive same-season Elo update rule adds signal beyond the current bracket-aware margin-regression stack.
-
-- [x] Replace Mike's filtered quality feature with a Vilnius-style filtered GLM-quality analogue.
-Result: Accepted in iteration 32. Mean Brier `0.169282`; improved `4/5` folds versus iteration 28.
-Goal: test whether the notebook's unregularized filtered quality fit works better than the accepted ridge-regularized Mike quality feature.
-
-- [x] Prune the pooled stat block down to the Vilnius-selected subset on top of iteration 28.
-Result: Rejected in iteration 33 versus the new benchmark from iteration 32. Mean Brier `0.170658`; improved `2/5` folds.
-Goal: test whether the notebook's narrower current-season detailed-stat subset is cleaner than our broader selected-stat block once bracket features and filtered quality are already present.
-
-Ideas intentionally skipped for now:
-
-- [ ] Do not port the notebook's `XGBRegressor`.
-Reason: this repo is LightGBM-only.
-
-- [ ] Do not port the notebook's pandas or statsmodels workflow literally.
-Reason: the project uses Polars-first feature engineering and we only need the transferable modeling ideas.
-
-- [ ] Do not port the notebook's plotting and notebook-only diagnostics.
-Reason: they are useful for exploration but they are not feature or model candidates.
-
-Execution order:
-1. Run the calibration swap first because it is the most distinct modeling change and isolates the spline idea cleanly.
-2. Test the Vilnius Elo feature family on the current accepted model.
-3. Test the Vilnius filtered-quality analogue against the accepted Mike-quality benchmark.
-4. Test the Vilnius-selected stat subset last, since it is mostly a pruning experiment on the existing pooled feature table.
-
-Current best after this checklist:
-- `scripts/train_iteration_32_vilnius_filtered_quality.py`
-- Mean Brier `0.169282`
+- [ ] Current-season neutral-site-only strength features
+- [ ] Current-season home-road split gap features
+- [ ] Current-season conference-vs-nonconference split features
+- [ ] Current-season preconference-vs-conference-play trajectory features
+- [ ] Current-season rest-day gap features
+- [ ] Current-season schedule-density and fatigue features
+- [ ] Current-season overtime propensity and performance features
+- [ ] Current-season close-game execution features
+- [ ] Current-season blowout tendency features
+- [ ] Current-season margin volatility and consistency features
+- [ ] Current-season common-opponent comparison features
+- [ ] Current-season opponent-tier record features
+- [ ] Current-season rematch familiarity features
+- [ ] Venue familiarity from repeated game-city exposure
+- [ ] Conference tournament participation and win-count features
+- [ ] Conference tournament champion and finalist flags
+- [ ] Conference tournament margin and dominance features
+- [ ] Conference-relative percentile and z-score features
+- [ ] Interconference regular-season strength features
+- [ ] Same-conference matchup and conference-pair interaction features
+- [ ] Recent NCAA conference-performance prior features
+- [ ] Men coach tenure and continuity features
+- [ ] Men midseason coaching-change features
+- [ ] Men coach tournament-history prior features
+- [ ] Men program Division-I tenure and transition-recency features
+- [ ] Previous-season secondary-tournament participation features
+- [ ] Previous-season secondary-tournament performance features
+- [ ] Men Massey rank-trend-over-time features
+- [ ] Men Massey late-season rank-volatility features
+- [ ] Seed-vs-Massey discrepancy features
+- [ ] Current-season pace-estimate features
+- [ ] Current-season offensive-rating features
+- [ ] Current-season defensive-rating features
+- [ ] Current-season effective-field-goal features
+- [ ] Current-season true-shooting features
+- [ ] Current-season two-point efficiency features
+- [ ] Current-season three-point efficiency features
+- [ ] Current-season free-throw accuracy features
+- [ ] Current-season shot-mix composition features
+- [ ] Current-season assist-rate features
+- [ ] Current-season assist-to-turnover ratio features
+- [ ] Current-season turnover-rate features
+- [ ] Current-season steal-rate features
+- [ ] Current-season block-rate features
+- [ ] Current-season foul-differential features
+- [ ] Current-season offensive-rebound-share features
+- [ ] Current-season defensive-rebound-share features
+- [ ] Current-season possession-regime split features
+- [ ] Current-season detailed-stat trend-slope features
+- [ ] Current-season style-compatibility matchup features
+- [ ] Record-versus-seeded-opponent features
+- [ ] Margin-versus-seeded-opponent features
+- [ ] Seeded-opponent schedule-share features
+- [ ] Record-versus-top-Massey-opponent features
+- [ ] Margin-versus-top-Massey-opponent features
+- [ ] Top-Massey-opponent schedule-share features
+- [ ] Quality-win-count and bad-loss-count features
+- [ ] Short-rest and compressed-turnaround features
+- [ ] Selection-Sunday conference-finals exposure features
+- [ ] Seed-line historical advancement prior features
+- [ ] Seed-pair upset-rate prior features
+- [ ] Slot-specific historical upset prior features
+- [ ] Path-chalkiness prior features
+- [ ] Potential same-conference bracket-collision features
+- [ ] Program NCAA appearance-streak features
+- [ ] Program seed-stability features
+- [ ] Program historical seed outperformance features
+- [ ] Program underdog upset propensity features
+- [ ] Program favorite hold-serve propensity features
+- [ ] Program recent tournament depth features
+- [ ] Conference auto-bid-versus-at-large proxy features
+- [ ] Conference seed-distribution strength features
+- [ ] Conference parity and top-heaviness features
+- [ ] Conference tournament upset-rate features
+- [ ] Conference tournament close-game performance features
+- [ ] Conference tournament path-difficulty features
+- [ ] Secondary-tournament championship-depth features
+- [ ] Secondary-tournament participation-streak features
+- [ ] Men Massey elite-system subset consensus features
+- [ ] Men Massey top-N bucket-share features
