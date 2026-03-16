@@ -2481,3 +2481,16 @@
 - Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_massey_elite_system_subset_consensus_features/validation_summary.json`.
 - Notes: Rejected. Improved seasons versus the active benchmark: 2022, 2025. The active benchmark remains `Current-season block-rate features` at 0.159473.
 - Next step: Run `Men Massey top-N bucket-share features` against the updated active benchmark.
+
+### 2026-03-16 17:49 UTC - Pending Feature Family 80 - Men Massey top-N bucket-share features
+
+- Hypothesis: Top-N bucket shares may capture how broadly supported a team is across ranking systems.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Men Massey top-N bucket-share features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160153.
+- Fold scores: 2021=0.179317, 2022=0.184586, 2023=0.172143, 2024=0.142005, 2025=0.122715.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_massey_top_n_bucket_share_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022. The active benchmark remains `Current-season block-rate features` at 0.159473.
+- Next step: Pending-feature-family sweep complete. No unchecked families remain.
