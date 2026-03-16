@@ -58,39 +58,39 @@
 - [x] Current-season shot-mix composition features
 - [x] Current-season assist-rate features
 - [x] Current-season assist-to-turnover ratio features
-- [ ] Current-season turnover-rate features
-- [ ] Current-season steal-rate features
-- [ ] Current-season block-rate features
-- [ ] Current-season foul-differential features
-- [ ] Current-season offensive-rebound-share features
-- [ ] Current-season defensive-rebound-share features
-- [ ] Current-season possession-regime split features
-- [ ] Current-season detailed-stat trend-slope features
-- [ ] Current-season style-compatibility matchup features
-- [ ] Record-versus-seeded-opponent features
-- [ ] Margin-versus-seeded-opponent features
-- [ ] Seeded-opponent schedule-share features
-- [ ] Record-versus-top-Massey-opponent features
-- [ ] Margin-versus-top-Massey-opponent features
-- [ ] Top-Massey-opponent schedule-share features
-- [ ] Quality-win-count and bad-loss-count features
-- [ ] Short-rest and compressed-turnaround features
-- [ ] Selection-Sunday conference-finals exposure features
-- [ ] Seed-line historical advancement prior features
-- [ ] Seed-pair upset-rate prior features
-- [ ] Slot-specific historical upset prior features
-- [ ] Path-chalkiness prior features
-- [ ] Potential same-conference bracket-collision features
-- [ ] Program NCAA appearance-streak features
-- [ ] Program seed-stability features
-- [ ] Program historical seed outperformance features
-- [ ] Program underdog upset propensity features
-- [ ] Program favorite hold-serve propensity features
-- [ ] Program recent tournament depth features
-- [ ] Conference auto-bid-versus-at-large proxy features
-- [ ] Conference seed-distribution strength features
-- [ ] Conference parity and top-heaviness features
-- [ ] Conference tournament upset-rate features
+- [x] Current-season turnover-rate features
+- [x] Current-season steal-rate features
+- [x] Current-season block-rate features
+- [x] Current-season foul-differential features
+- [x] Current-season offensive-rebound-share features
+- [x] Current-season defensive-rebound-share features
+- [x] Current-season possession-regime split features
+- [x] Current-season detailed-stat trend-slope features
+- [x] Current-season style-compatibility matchup features
+- [x] Record-versus-seeded-opponent features
+- [x] Margin-versus-seeded-opponent features
+- [x] Seeded-opponent schedule-share features
+- [x] Record-versus-top-Massey-opponent features
+- [x] Margin-versus-top-Massey-opponent features
+- [x] Top-Massey-opponent schedule-share features
+- [x] Quality-win-count and bad-loss-count features
+- [x] Short-rest and compressed-turnaround features
+- [x] Selection-Sunday conference-finals exposure features
+- [x] Seed-line historical advancement prior features
+- [x] Seed-pair upset-rate prior features
+- [x] Slot-specific historical upset prior features
+- [x] Path-chalkiness prior features
+- [x] Potential same-conference bracket-collision features
+- [x] Program NCAA appearance-streak features
+- [x] Program seed-stability features
+- [x] Program historical seed outperformance features
+- [x] Program underdog upset propensity features
+- [x] Program favorite hold-serve propensity features
+- [x] Program recent tournament depth features
+- [x] Conference auto-bid-versus-at-large proxy features
+- [x] Conference seed-distribution strength features
+- [x] Conference parity and top-heaviness features
+- [x] Conference tournament upset-rate features
 - [ ] Conference tournament close-game performance features
 - [ ] Conference tournament path-difficulty features
 - [ ] Secondary-tournament championship-depth features

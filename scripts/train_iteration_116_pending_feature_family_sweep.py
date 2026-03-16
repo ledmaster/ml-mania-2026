@@ -309,11 +309,13 @@ def build_division_conference_tourney_conference_features(config: baseline.Divis
         on=["Season", "LTeamID"],
         how="left",
     ).with_columns(
+        (pl.col("winner_quality") - pl.col("loser_quality")).abs().fill_null(0.0).alias("conf_tourney_quality_gap"),
+    ).with_columns(
         (pl.col("winner_quality") < pl.col("loser_quality")).cast(pl.Float64).alias("conf_tourney_upset"),
-        ((pl.col("WScore") - pl.col("LScore")).abs() <= current.CLOSE_GAME_MARGIN).cast(pl.Float64).alias(
+        (pl.col("conf_tourney_quality_gap") <= current.CLOSE_GAME_MARGIN).cast(pl.Float64).alias(
             "conf_tourney_close_game"
         ),
-        ((pl.col("WScore") - pl.col("LScore")).abs()).cast(pl.Float64).alias("conf_tourney_abs_margin"),
+        pl.col("conf_tourney_quality_gap").cast(pl.Float64).alias("conf_tourney_abs_margin"),
         ((pl.col("winner_quality") + pl.col("loser_quality")) / 2.0).fill_null(0.0).alias("conf_tourney_path_difficulty"),
     )
     conference_summary = upset_rows.group_by(["Season", "ConfAbbrev"]).agg(
@@ -323,7 +325,11 @@ def build_division_conference_tourney_conference_features(config: baseline.Divis
         pl.col("conf_tourney_abs_margin").mean().alias("conf_tourney_avg_abs_margin"),
         pl.col("conf_tourney_path_difficulty").mean().alias("conf_tourney_avg_path_difficulty"),
     )
-    membership = build_conference_membership_features().filter(pl.col("men_women") == config.men_women_flag)
+    membership = (
+        build_conference_membership_features()
+        .filter(pl.col("men_women") == config.men_women_flag)
+        .rename({"team_conf_abbrev": "ConfAbbrev"})
+    )
     return membership.join(conference_summary, on=["Season", "ConfAbbrev"], how="left").with_columns(
         pl.col("conf_tourney_game_count").fill_null(0.0),
         pl.col("conf_tourney_upset_rate").fill_null(0.0),
