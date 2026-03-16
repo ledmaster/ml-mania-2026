@@ -298,6 +298,34 @@ Reasons:
 - Interpretation:
   - the current men low-gap weighting still appears too conservative
 
+### Men Low-Gap Slice Interpretation
+
+- The tight `men_low | gap_le_0p02` slice is not concentrated in one odd corner of the bracket:
+  - `61` games
+  - `69` unique teams
+  - rows in every inner validation season from `2019` through `2024`
+- The teams that appear most often are mostly established tournament programs:
+  - Baylor and Gonzaga: `5` appearances each
+  - Clemson, Connecticut, Kansas, North Carolina, and USC: `4` each
+  - Duke, Michigan State, St Mary's CA, and Utah St: `3` each
+- Seed-based upsets are common in this slice:
+  - `26` of `61` games were upsets, about `42.6%`
+  - the heaviest concentration is in near-coin-flip seed bands rather than extreme Cinderella cases
+  - `8` vs `9` matchups account for `20` games and produced upset rates between `60%` and `70%`, depending on orientation
+  - `5` vs `4` matchups had a `50%` upset rate
+  - `3` vs `6` matchups had a `50%` upset rate
+- The bigger upset examples in the slice are still real:
+  - `2022`: North Carolina `8` over Duke `2`
+  - `2022`: Houston `5` over Arizona `1`
+  - `2023`: San Diego St `5` over Alabama `1`
+  - `2021`: USC `6` over Kansas `3`
+  - `2023`: Creighton `6` over Baylor `3`
+  - `2024`: Clemson `6` over Baylor `3`
+- Higher-level interpretation:
+  - this is not mainly a slice of wild shocks or data oddities
+  - it is mostly competitive men's tournament games where the favorite is real but not secure
+  - the model looks more like it is flattening credible upset risk into overly smooth near-coin-flip probabilities than failing on obvious mismatches
+
 ### Block-Rate-Specific Findings
 
 - Most broad block-rate buckets are not catastrophic by themselves.
@@ -338,3 +366,264 @@ Reasons:
    - where `iteration_71` beats final on men rows
    - where `iteration_69` beats final on women rows
 4. Test whether the weak mid-confidence slices are primarily calibration failures or whether they survive when examined on raw margins instead of probabilities.
+
+## Second-Pass Slice Queue
+
+The next six slice checks are designed to separate routing mistakes from calibration mistakes and block-rate interactions. The row-level artifact for this pass remains `tmp/error-analysis-inner-rows.parquet`, so these are still diagnostics on the same inner-split scaffold as the first pass.
+
+1. `men_low x sign(iteration_71_probability - iteration_69_probability) x probability_gap_bucket`
+2. `men_low x exact seed pair`
+3. `men_low x possible_round x abs_seed_gap_bucket`
+4. `men confidence_decile 3-6 x router_regime`
+5. `men_low x delta_block_feature_late sign/quantile x abs_seed_gap_bucket`
+6. `men_low x same_region_flag x opening_slot_gap`
+
+### Slice 1 - `men_low x sign(iteration_71_probability - iteration_69_probability) x probability_gap_bucket`
+
+- The directional split matters more than the gap bucket by itself.
+- The clearest weak cell is:
+  - `iteration_71_higher | gap_le_0p02`
+  - `28` rows across all `5` outer folds
+  - mean slice Brier `0.229495`
+  - final versus `iteration_71`: `+0.002232` regret
+  - mean prediction `0.463951`
+  - actual lower-team win rate `0.714286`
+- Interpretation:
+  - the worst ultra-tight men-low rows are not symmetric
+  - the main problem is the subset where `iteration_71` is more bullish on the lower TeamID side and the final blend smooths that edge down too far
+  - this is a stronger routing clue than the undirected `gap_le_0p02` slice by itself
+- The opposite ultra-tight direction is not the same problem:
+  - `iteration_69_higher | gap_le_0p02`
+  - `33` rows
+  - final and `iteration_69` are effectively tied there
+- Practical read:
+  - if we revisit routing later, the right follow-up is probably a directional men-low rule rather than a symmetric low-gap weight increase
+
+### Slice 2 - `men_low x exact seed pair`
+
+- The recurring weak seed-pair cells are concentrated in classic opening-weekend upset bands, not across every near-peer seed pairing.
+- The worst recurring pairs with at least `5` rows across all `5` folds are:
+  - `6_vs_11`
+    - `13` rows
+    - mean slice Brier `0.302277`
+    - upset rate `0.692308`
+    - final versus `iteration_71`: `+0.011903` regret
+  - `5_vs_12`
+    - `6` rows across `3` folds
+    - mean slice Brier `0.280414`
+    - upset rate `0.500000`
+    - final versus `iteration_71`: `+0.007950` regret
+  - `8_vs_9`
+    - `20` rows
+    - mean slice Brier `0.275433`
+    - upset rate `0.650000`
+    - final versus `iteration_71`: `+0.002169` regret
+  - `7_vs_10`
+    - `18` rows
+    - mean slice Brier `0.249149`
+    - upset rate `0.444444`
+    - final versus `iteration_71`: `+0.001950` regret
+- Better-behaved comparison cells:
+  - `3_vs_6` and `2_vs_7` lean slightly toward `iteration_69`, not `iteration_71`
+  - that suggests the men-low weakness is not just “all seed-gap tournament games”
+- Interpretation:
+  - the model looks most vulnerable in the seed-pair bands that already have meaningful historical upset frequency
+  - this reinforces the view that the problem is concentrated in credible upset-threat matchups rather than all close games equally
+
+### Slice 3 - `men_low x possible_round x abs_seed_gap_bucket`
+
+- The weak men-low behavior is still most visible in round-2 opening-weekend cells, not uniformly across the bracket.
+- The clearest recurring cells are:
+  - `possible_round=2 | seed_gap_1`
+    - `20` rows across all `5` folds
+    - mean slice Brier `0.275433`
+    - upset rate `0.650000`
+    - final versus `iteration_71`: `+0.002169` regret
+  - `possible_round=2 | seed_gap_3_4`
+    - `18` rows
+    - mean slice Brier `0.249149`
+    - upset rate `0.444444`
+    - final versus `iteration_71`: `+0.001950` regret
+- There is also a smaller late-round problem:
+  - `possible_round=4 | seed_gap_3_4`
+    - `13` rows
+    - mean slice Brier `0.295804`
+    - final versus `iteration_71`: `+0.007273` regret
+  - `possible_round=4 | seed_gap_5_plus`
+    - `6` rows across `4` folds
+    - mean slice Brier `0.334294`
+    - final versus `iteration_71`: `+0.006241` regret
+- Important contrast:
+  - `possible_round=3 | seed_gap_1` and `possible_round=4 | seed_gap_1` actually lean toward `iteration_69`
+  - so the original “late-round near-peer men games” story is too broad
+- Interpretation:
+  - the largest repeatable failure mode is still opening-weekend upset-prone men matchups
+  - there is a second, smaller late-round issue, but it shows up more in wider seed-gap cells than in pure near-peer seed bands
+
+### Slice 4 - `men confidence_decile 3-6 x router_regime`
+
+- The middle-confidence problem is mostly `men_low`, but not exclusively.
+- The single worst cell is:
+  - `confidence_decile=3 | men_high`
+  - `12` rows across `4` folds
+  - mean slice Brier `0.265739`
+  - final versus `iteration_71`: `+0.008877` regret
+  - mean prediction `0.347023`
+  - actual lower-team win rate `0.500000`
+- The larger recurring middle-confidence cells are still `men_low`:
+  - `confidence_decile=4 | men_low`
+    - `27` rows
+    - mean slice Brier `0.264908`
+    - final versus `iteration_71`: `+0.001718` regret
+  - `confidence_decile=5 | men_low`
+    - `29` rows
+    - mean slice Brier `0.243432`
+    - final versus `iteration_71`: `+0.003485` regret
+  - `confidence_decile=6 | men_low`
+    - `35` rows
+    - mean slice Brier `0.233822`
+    - final versus `iteration_71`: `+0.001802` regret
+- Interpretation:
+  - the messy-middle weakness is not purely a `men_low` story
+  - most of the volume still sits in `men_low`, but there is also a smaller high-gap moderate-underdog pocket where `iteration_71` is materially better
+  - that points to a broader men-side tendency to smooth away useful lower-team upset signal, not just a single low-gap threshold problem
+
+### Slice 5 - `men_low x delta_block_feature_late sign/quantile x abs_seed_gap_bucket`
+
+- The sign split does not isolate one clean directional block-rate problem.
+- Sign-based view:
+  - `negative | seed_gap_3_4`
+    - `22` rows
+    - mean slice Brier `0.247399`
+    - final versus `iteration_71`: `+0.001498` regret
+  - `positive | seed_gap_3_4`
+    - `20` rows
+    - mean slice Brier `0.244413`
+    - final versus `iteration_71`: `+0.002897` regret
+  - `negative | seed_gap_1`
+    - `25` rows
+    - final is slightly better than `iteration_71`
+  - `positive | seed_gap_1`
+    - `18` rows
+    - final versus `iteration_71`: `+0.002893` regret
+- Quantile-based view is more specific but still non-monotonic:
+  - worst recurring bucket:
+    - `delta_block_feature_late_q4 | seed_gap_3_4`
+    - `14` rows
+    - mean slice Brier `0.291612`
+    - final versus `iteration_71`: `+0.006397` regret
+  - another notable bucket:
+    - `delta_block_feature_late_q2 | seed_gap_5_plus`
+    - `23` rows
+    - mean slice Brier `0.210939`
+    - final versus `iteration_71`: `+0.004594` regret
+  - counterexample:
+    - `delta_block_feature_late_q3 | seed_gap_1`
+    - `10` rows across `4` folds
+    - final actually leans toward `iteration_69`
+- Interpretation:
+  - late block-rate still behaves like an interaction modifier, not a clean monotonic routing variable
+  - there is no strong evidence for a simple “positive late block delta should route harder to `iteration_71`” rule
+  - if we use block-rate again, it should probably stay as a secondary interaction check rather than the primary routing trigger
+
+### Slice 6 - `men_low x same_region_flag x opening_slot_gap`
+
+- Bracket structure does not open a strong new recurring lever.
+- Only same-region cells met the recurrence filter; no cross-region cell cleared the row-count and fold-count thresholds.
+- The recurring same-region cells are:
+  - `same_region=1 | opening_slot_gap=1`
+    - `25` rows across all `5` folds
+    - mean slice Brier `0.224119`
+    - final actually leans slightly toward `iteration_69`
+  - `same_region=1 | opening_slot_gap=0`
+    - `98` rows
+    - mean slice Brier `0.187648`
+    - final versus `iteration_71`: `+0.002396` regret
+  - `same_region=1 | opening_slot_gap=3_plus`
+    - `52` rows
+    - mean slice Brier `0.208935`
+    - final versus `iteration_71`: `+0.000448` regret
+- Interpretation:
+  - same-region structure is common, but it does not isolate a clean fix direction
+  - one same-region opening-slot cell leans toward `iteration_69`, while the larger same-region cells lean only mildly toward `iteration_71`
+  - this looks more like weak context shading than a primary routing handle
+
+## Second-Pass Synthesis
+
+- The strongest recurring story is now more specific than the first pass:
+  - the benchmark is most vulnerable in men opening-weekend upset-threat bands
+  - the clearest directional failure is the ultra-tight `men_low` subset where `iteration_71` is more bullish on the lower TeamID side
+- Exact seed-pair and round interactions matter more than broad seed-gap labels:
+  - `6/11`, `5/12`, `8/9`, and `7/10` are the main recurring weak pair types
+  - round-2 men-low cells carry more of the repeatable weakness than a blanket “late-round near-peer” story
+- The middle-confidence issue is broader than `men_low`, but still men-specific:
+  - most of the volume is in `men_low`
+  - a smaller `men_high` moderate-underdog pocket also points toward lost lower-team upset signal
+- Block-rate late-delta and bracket-structure slices do not look strong enough to be primary routing levers.
+- Practical read:
+  - if we take one more model-actionable step from this analysis, it should probably be a directional men upset-band check
+  - the cleanest candidate is a men-only rule or expert that activates when `iteration_71 > iteration_69` inside ultra-tight men disagreement rows, especially in round-2 upset-prone seed bands
+
+## Nested Constrained Validation Of Men Upset-Band Rules
+
+- I ran a proper nested season-based search that treated the upset-band idea as a model family instead of a hand-picked post-hoc rule.
+- Validation design:
+  - outer folds: `2021` to `2025`
+  - inner selection seasons available before each outer fold: `2011` to `2019`, then `2021+` as eligible
+  - candidate family:
+    - `no_rule`
+    - men-only upset-band overrides over:
+      - direction filter: `{none, iteration_71_higher}`
+      - gap threshold: `{0.015, 0.020, 0.025}`
+      - round scope: `{eq_2, lte_2, lte_3}`
+      - seed band: `{none, upset_core, top_mid_upset_core, near_peer_upset_core, seed_gap_1, seed_gap_3_4}`
+      - `iteration_71` weight: `{0.60, 0.70, 0.75, 0.80}`
+  - support guards:
+    - at least `30` activated rows
+    - at least `3` activated seasons
+    - both classes present on activated rows
+- Important caveat:
+  - this nested validation used the current local data snapshot
+  - it does **not** exactly reproduce the accepted block-rate artifact from earlier on `2026-03-16`, because local `data/` files were refreshed after that accepted run
+  - the correct comparison baseline for this experiment is therefore the rebuilt current-snapshot block-rate benchmark, not the earlier saved accepted artifact
+- Current-snapshot baseline:
+  - mean validation Brier `0.159773`
+  - folds:
+    - `2021=0.178380`
+    - `2022=0.185079`
+    - `2023=0.171144`
+    - `2024=0.142189`
+    - `2025=0.122073`
+- Nested result:
+  - mean validation Brier `0.159773`
+  - improved folds: `0/5`
+  - selected candidate on every outer fold: `no_rule`
+  - accepted: `false`
+- What the inner searches actually preferred:
+  - the best non-`no_rule` candidates were not the sharp directional round-2 rule from the slice analysis
+  - the inner search repeatedly drifted toward milder, broader overrides such as:
+    - `gap_threshold=0.015`
+    - `iteration_71_weight=0.60`
+    - usually `direction_filter=none`
+    - seed bands like `upset_core`, `near_peer_upset_core`, or `seed_gap_1`
+  - even those milder candidates were still slightly *worse* than `no_rule` on inner mean Brier for every outer fold
+- Best eligible non-`no_rule` candidate by outer fold:
+  - outer `2021`:
+    - `direction=none | gap<=0.015 | round<=3 | upset_core | w71=0.60`
+    - inner delta versus `no_rule`: `+0.0000095`
+  - outer `2022`:
+    - `direction=none | gap<=0.015 | round<=3 | seed_gap_1 | w71=0.60`
+    - inner delta versus `no_rule`: `+0.0000070`
+  - outer `2023`:
+    - `direction=none | gap<=0.015 | round<=3 | near_peer_upset_core | w71=0.60`
+    - inner delta versus `no_rule`: `+0.0000033`
+  - outer `2024`:
+    - `direction=none | gap<=0.015 | round<=3 | near_peer_upset_core | w71=0.60`
+    - inner delta versus `no_rule`: `+0.0000028`
+  - outer `2025`:
+    - `direction=none | gap<=0.015 | round==2 | seed_gap_1 | w71=0.60`
+    - inner delta versus `no_rule`: `+0.0000035`
+- Interpretation:
+  - the descriptive slice analysis found a real-looking pattern, but the training history would not have justified turning it into a rule
+  - once the rule is forced through the same outer/inner constraint we use for any learned component, the data prefers to do nothing
+  - the directional round-2 upset-band story is therefore not robust enough, at least in this hand-coded override family

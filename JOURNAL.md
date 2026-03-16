@@ -2494,3 +2494,25 @@
 - Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_massey_top_n_bucket_share_features/validation_summary.json`.
 - Notes: Rejected. Improved seasons versus the active benchmark: 2022. The active benchmark remains `Current-season block-rate features` at 0.159473.
 - Next step: Pending-feature-family sweep complete. No unchecked families remain.
+
+### 2026-03-16 18:56 UTC - Iteration 120 - Nested men upset-band rule search on current-snapshot block-rate benchmark
+
+- Hypothesis: The men upset-band weakness from error analysis may survive a proper nested season-based rule search when treated like any other learned routing component.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: Outer folds `2021, 2022, 2023, 2024, 2025`; inner rule-selection seasons drawn only from prior years, using cached fold inputs for `2011-2019` and `2021-2025`.
+- Feature set: Same `Current-season block-rate features` source-model stacks and official router baseline as the current active family; only an extra men-only override family was searched on top of the rebuilt current-snapshot routed probabilities.
+- LightGBM config: Same fixed source-model and official-routing LightGBM configuration as the current block-rate benchmark. The searched rule family included `no_rule` plus men-only override candidates over direction filter `{none, iteration_71_higher}`, gap threshold `{0.015, 0.020, 0.025}`, round scope `{eq_2, lte_2, lte_3}`, seed band `{none, upset_core, top_mid_upset_core, near_peer_upset_core, seed_gap_1, seed_gap_3_4}`, and `iteration_71` weight `{0.60, 0.70, 0.75, 0.80}`. Eligibility required at least `30` activated rows, at least `3` activated seasons, and both classes present.
+- Mean Brier: `0.159773` for the nested selected model versus `0.159773` for the rebuilt current-snapshot no-rule baseline.
+- Fold scores: `2021=0.178380`, `2022=0.185079`, `2023=0.171144`, `2024=0.142189`, `2025=0.122073`.
+- Artifacts: `artifacts/iteration_120_iteration_116_block_rate_nested_men_upset_band_rule_search/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the rebuilt current-snapshot no-rule baseline: none. The nested selection chose `no_rule` on every outer fold, so no override activated in held-out validation. The best eligible non-`no_rule` candidates were consistently mild broader overrides such as `gap<=0.015`, `iteration_71_weight=0.60`, and no direction filter, but each still lost to `no_rule` on inner mean Brier. Important caveat: local `data/` files were refreshed after the earlier accepted block-rate artifact, so this run is comparable to a rebuilt current-snapshot benchmark (`0.159773`), not directly to the saved accepted artifact (`0.159473`).
+- Next step: Either reproduce the accepted block-rate artifact exactly on the original data snapshot, or move upstream and test a learned close-game men expert branch instead of more hand-coded router overrides.
+
+### 2026-03-16 18:58 UTC - Benchmark reset to refreshed-data current-snapshot block-rate baseline
+
+- Decision: Promote the rebuilt refreshed-data `Current-season block-rate features` benchmark to the working benchmark for all future experiments.
+- Reason: Local `data/` files were refreshed after the earlier accepted `0.159473` artifact, so future validations will run on a different data snapshot. Comparisons against the older pre-refresh benchmark are no longer apples-to-apples.
+- New working benchmark: `0.159773` mean Brier on `2021-2025`, with folds `2021=0.178380`, `2022=0.185079`, `2023=0.171144`, `2024=0.142189`, `2025=0.122073`.
+- Benchmark artifact: `artifacts/iteration_120_iteration_116_block_rate_nested_men_upset_band_rule_search/validation_summary.json` under `current_snapshot_no_rule_validation`.
+- Historical note: The earlier `0.159473` result remains the accepted benchmark on the older pre-refresh snapshot, but it should now be treated as historical context only.
+- Going forward: All new experiments should be judged against the refreshed-data `0.159773` benchmark unless the older data snapshot is fully restored and revalidated.
