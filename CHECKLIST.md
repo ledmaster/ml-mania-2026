@@ -91,7 +91,7 @@
 - [x] Conference seed-distribution strength features
 - [x] Conference parity and top-heaviness features
 - [x] Conference tournament upset-rate features
-- [ ] Conference tournament close-game performance features
+- [x] Conference tournament close-game performance features
 - [ ] Conference tournament path-difficulty features
 - [ ] Secondary-tournament championship-depth features
 - [ ] Secondary-tournament participation-streak features

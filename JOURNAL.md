@@ -2416,3 +2416,16 @@
 - Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/conference_tournament_upset_rate_features/validation_summary.json`.
 - Notes: Rejected. Improved seasons versus the active benchmark: 2021. The initial attempt exposed missing-column bugs in the conference-tournament conference-summary builder, which were fixed before the completed validation run. The active benchmark remains `Current-season block-rate features` at 0.159473.
 - Next step: Run `Conference tournament close-game performance features` against the updated active benchmark.
+
+### 2026-03-16 17:15 UTC - Pending Feature Family 75 - Conference tournament close-game performance features
+
+- Hypothesis: Conference tournament close-game surfaces may add a league-level variance prior.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Conference tournament close-game performance features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160908.
+- Fold scores: 2021=0.176652, 2022=0.185951, 2023=0.172320, 2024=0.143302, 2025=0.126316.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/conference_tournament_close_game_performance_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021. The active benchmark remains `Current-season block-rate features` at 0.159473.
+- Next step: Run `Conference tournament path-difficulty features` against the updated active benchmark.
