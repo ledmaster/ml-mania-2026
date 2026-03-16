@@ -2442,3 +2442,16 @@
 - Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/conference_tournament_path_difficulty_features/validation_summary.json`.
 - Notes: Rejected. Improved seasons versus the active benchmark: 2021. The active benchmark remains `Current-season block-rate features` at 0.159473.
 - Next step: Run `Secondary-tournament championship-depth features` against the updated active benchmark.
+
+### 2026-03-16 17:26 UTC - Pending Feature Family 77 - Secondary-tournament championship-depth features
+
+- Hypothesis: Secondary-tournament success may separate fringe teams with postseason competence from empty resumes.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Secondary-tournament championship-depth features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160824.
+- Fold scores: 2021=0.180058, 2022=0.184784, 2023=0.174883, 2024=0.140944, 2025=0.123453.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/secondary_tournament_championship_depth_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022, 2024. The active benchmark remains `Current-season block-rate features` at 0.159473.
+- Next step: Run `Secondary-tournament participation-streak features` against the updated active benchmark.
