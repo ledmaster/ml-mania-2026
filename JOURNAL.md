@@ -1454,3 +1454,536 @@
 - Artifacts: `artifacts/iteration_115_iteration_111_official_men_expert_context_switch_search/validation_summary.json`.
 - Notes: This idea is weaker than the benchmark even before the 4-of-5 rule. The men expert switch improves only 2023 and 2025, while giving back 2021, 2022, and 2024. `uvx ruff check` and `uvx ty check` passed on the search script.
 - Next step: Return to upstream blend retuning, but keep the search narrow enough to finish quickly and explicitly checkpoint progress.
+
+### 2026-03-16 01:05 UTC - Pending Feature Family 01 - Current-season neutral-site-only strength features
+
+- Hypothesis: Neutral-only current-season strength splits can add portable tournament signal.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 15 new feature-view columns to the iteration 38 stack and 15 to the iteration 49 stack for the `Current-season neutral-site-only strength features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.159561.
+- Fold scores: 2021=0.180735, 2022=0.181525, 2023=0.174645, 2024=0.141769, 2025=0.119133.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_neutral_site_only_strength_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season home-road split gap features` against the active benchmark.
+
+### 2026-03-16 01:07 UTC - Pending Feature Family 02 - Current-season home-road split gap features
+
+- Hypothesis: Home-road split gaps may reveal teams whose strength travels better to the tournament.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season home-road split gap features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161096.
+- Fold scores: 2021=0.179588, 2022=0.185561, 2023=0.171630, 2024=0.144712, 2025=0.123986.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_home_road_split_gap_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season conference-vs-nonconference split features` against the active benchmark.
+
+### 2026-03-16 01:12 UTC - Pending Feature Family 03 - Current-season conference-vs-nonconference split features
+
+- Hypothesis: Conference versus nonconference splits can expose schedule-context inflation.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season conference-vs-nonconference split features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161571.
+- Fold scores: 2021=0.178357, 2022=0.188067, 2023=0.173104, 2024=0.142793, 2025=0.125535.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_conference_vs_nonconference_split_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season preconference-vs-conference-play trajectory features` against the active benchmark.
+
+### 2026-03-16 01:15 UTC - Pending Feature Family 04 - Current-season preconference-vs-conference-play trajectory features
+
+- Hypothesis: Preconference-to-conference changes may capture how teams scale once schedules harden.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season preconference-vs-conference-play trajectory features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161276.
+- Fold scores: 2021=0.181232, 2022=0.185589, 2023=0.172245, 2024=0.142284, 2025=0.125031.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_preconference_vs_conference_play_trajectory_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season rest-day gap features` against the active benchmark.
+
+### 2026-03-16 01:18 UTC - Pending Feature Family 05 - Current-season rest-day gap features
+
+- Hypothesis: Rest-context performance may matter once the tournament compresses turnaround windows.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 18 new feature-view columns to the iteration 38 stack and 18 to the iteration 49 stack for the `Current-season rest-day gap features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.162008.
+- Fold scores: 2021=0.183138, 2022=0.186276, 2023=0.174364, 2024=0.143164, 2025=0.123100.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_rest_day_gap_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season schedule-density and fatigue features` against the active benchmark.
+
+### 2026-03-16 01:21 UTC - Pending Feature Family 06 - Current-season schedule-density and fatigue features
+
+- Hypothesis: Schedule density may separate teams that sustain quality under repeated short turns.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 15 new feature-view columns to the iteration 38 stack and 15 to the iteration 49 stack for the `Current-season schedule-density and fatigue features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.162079.
+- Fold scores: 2021=0.185269, 2022=0.185020, 2023=0.174155, 2024=0.142204, 2025=0.123750.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_schedule_density_and_fatigue_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season overtime propensity and performance features` against the active benchmark.
+
+### 2026-03-16 01:24 UTC - Pending Feature Family 07 - Current-season overtime propensity and performance features
+
+- Hypothesis: Overtime frequency and results may capture late-game resilience and variance appetite.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season overtime propensity and performance features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160848.
+- Fold scores: 2021=0.180807, 2022=0.184451, 2023=0.172664, 2024=0.141045, 2025=0.125273.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_overtime_propensity_and_performance_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2024, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season close-game execution features` against the active benchmark.
+
+### 2026-03-16 01:27 UTC - Pending Feature Family 08 - Current-season close-game execution features
+
+- Hypothesis: Close-game execution can matter when tournament spreads compress late in the bracket.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season close-game execution features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161762.
+- Fold scores: 2021=0.181451, 2022=0.184492, 2023=0.174503, 2024=0.143209, 2025=0.125156.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_close_game_execution_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season blowout tendency features` against the active benchmark.
+
+### 2026-03-16 01:30 UTC - Pending Feature Family 09 - Current-season blowout tendency features
+
+- Hypothesis: Blowout creation and avoidance may capture team ceiling and floor better than average margin alone.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season blowout tendency features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161014.
+- Fold scores: 2021=0.181206, 2022=0.184280, 2023=0.171650, 2024=0.143143, 2025=0.124791.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_blowout_tendency_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season margin volatility and consistency features` against the active benchmark.
+
+### 2026-03-16 01:33 UTC - Pending Feature Family 10 - Current-season margin volatility and consistency features
+
+- Hypothesis: Margin volatility may help distinguish stable favorites from high-variance teams.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 15 new feature-view columns to the iteration 38 stack and 15 to the iteration 49 stack for the `Current-season margin volatility and consistency features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161815.
+- Fold scores: 2021=0.181910, 2022=0.183570, 2023=0.175519, 2024=0.142258, 2025=0.125818.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_margin_volatility_and_consistency_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season common-opponent comparison features` against the active benchmark.
+
+### 2026-03-16 01:36 UTC - Pending Feature Family 11 - Current-season common-opponent comparison features
+
+- Hypothesis: Common-opponent comparisons can anchor cross-schedule matchup translation.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 13 new feature-view columns to the iteration 38 stack and 13 to the iteration 49 stack for the `Current-season common-opponent comparison features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161727.
+- Fold scores: 2021=0.182172, 2022=0.183374, 2023=0.171841, 2024=0.146708, 2025=0.124541.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_common_opponent_comparison_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season opponent-tier record features` against the active benchmark.
+
+### 2026-03-16 01:39 UTC - Pending Feature Family 12 - Current-season opponent-tier record features
+
+- Hypothesis: Opponent-tier splits may separate teams that beat good competition from teams that feast on weak schedules.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 18 new feature-view columns to the iteration 38 stack and 18 to the iteration 49 stack for the `Current-season opponent-tier record features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160807.
+- Fold scores: 2021=0.182128, 2022=0.179557, 2023=0.174088, 2024=0.141542, 2025=0.126719.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_opponent_tier_record_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season rematch familiarity features` against the active benchmark.
+
+### 2026-03-16 01:42 UTC - Pending Feature Family 13 - Current-season rematch familiarity features
+
+- Hypothesis: Regular-season familiarity can reshape tournament rematch outcomes.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 10 new feature-view columns to the iteration 38 stack and 10 to the iteration 49 stack for the `Current-season rematch familiarity features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160607.
+- Fold scores: 2021=0.179832, 2022=0.184522, 2023=0.171537, 2024=0.142201, 2025=0.124941.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_rematch_familiarity_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Venue familiarity from repeated game-city exposure` against the active benchmark.
+
+### 2026-03-16 01:45 UTC - Pending Feature Family 14 - Venue familiarity from repeated game-city exposure
+
+- Hypothesis: Repeated city exposure may proxy travel and venue comfort effects entering March.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 18 new feature-view columns to the iteration 38 stack and 18 to the iteration 49 stack for the `Venue familiarity from repeated game-city exposure` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161613.
+- Fold scores: 2021=0.183897, 2022=0.185734, 2023=0.174967, 2024=0.139660, 2025=0.123805.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/venue_familiarity_from_repeated_game_city_exposure/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2024, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Conference tournament participation and win-count features` against the active benchmark.
+
+### 2026-03-16 01:46 UTC - Pending Feature Family 15 - Conference tournament participation and win-count features
+
+- Hypothesis: Conference tournament participation and wins may capture bid-pressure form entering Selection Sunday.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Conference tournament participation and win-count features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161085.
+- Fold scores: 2021=0.179523, 2022=0.185109, 2023=0.172660, 2024=0.144152, 2025=0.123980.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/conference_tournament_participation_and_win_count_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Conference tournament champion and finalist flags` against the active benchmark.
+
+### 2026-03-16 01:48 UTC - Pending Feature Family 16 - Conference tournament champion and finalist flags
+
+- Hypothesis: Conference tournament title and finalist signals may carry fresh information into the bracket.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Conference tournament champion and finalist flags` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161461.
+- Fold scores: 2021=0.177968, 2022=0.185200, 2023=0.173283, 2024=0.145488, 2025=0.125366.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/conference_tournament_champion_and_finalist_flags/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Conference tournament margin and dominance features` against the active benchmark.
+
+### 2026-03-16 01:50 UTC - Pending Feature Family 17 - Conference tournament margin and dominance features
+
+- Hypothesis: Conference tournament dominance may matter more than raw participation counts.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Conference tournament margin and dominance features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.162168.
+- Fold scores: 2021=0.179735, 2022=0.187625, 2023=0.171593, 2024=0.143710, 2025=0.128176.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/conference_tournament_margin_and_dominance_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Conference-relative percentile and z-score features` against the active benchmark.
+
+### 2026-03-16 01:52 UTC - Pending Feature Family 18 - Conference-relative percentile and z-score features
+
+- Hypothesis: Conference-relative ranks may normalize across different league environments.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Conference-relative percentile and z-score features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.159539.
+- Fold scores: 2021=0.178061, 2022=0.179960, 2023=0.172215, 2024=0.139960, 2025=0.127498.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/conference_relative_percentile_and_z_score_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2022, 2024. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Interconference regular-season strength features` against the active benchmark.
+
+### 2026-03-16 01:54 UTC - Pending Feature Family 19 - Interconference regular-season strength features
+
+- Hypothesis: Interconference results may calibrate cross-league strength better than overall schedule summaries.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 15 new feature-view columns to the iteration 38 stack and 15 to the iteration 49 stack for the `Interconference regular-season strength features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.163163.
+- Fold scores: 2021=0.181253, 2022=0.185715, 2023=0.175120, 2024=0.145606, 2025=0.128124.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/interconference_regular_season_strength_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: none. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Same-conference matchup and conference-pair interaction features` against the active benchmark.
+
+### 2026-03-16 01:56 UTC - Pending Feature Family 20 - Same-conference matchup and conference-pair interaction features
+
+- Hypothesis: Conference-pair context may capture recurring stylistic edges and same-league familiarity.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 10 new feature-view columns to the iteration 38 stack and 10 to the iteration 49 stack for the `Same-conference matchup and conference-pair interaction features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160827.
+- Fold scores: 2021=0.179822, 2022=0.185217, 2023=0.173216, 2024=0.141986, 2025=0.123891.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/same_conference_matchup_and_conference_pair_interaction_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Recent NCAA conference-performance prior features` against the active benchmark.
+
+### 2026-03-16 01:58 UTC - Pending Feature Family 21 - Recent NCAA conference-performance prior features
+
+- Hypothesis: Recent conference tournament performance in the NCAA field may carry across seasons.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 18 new feature-view columns to the iteration 38 stack and 18 to the iteration 49 stack for the `Recent NCAA conference-performance prior features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161173.
+- Fold scores: 2021=0.179852, 2022=0.187545, 2023=0.171421, 2024=0.142353, 2025=0.124692.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/recent_ncaa_conference_performance_prior_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Men coach tenure and continuity features` against the active benchmark.
+
+### 2026-03-16 02:00 UTC - Pending Feature Family 22 - Men coach tenure and continuity features
+
+- Hypothesis: Men coach continuity may proxy system stability not captured by team results alone.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Men coach tenure and continuity features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160599.
+- Fold scores: 2021=0.180198, 2022=0.184474, 2023=0.172679, 2024=0.141156, 2025=0.124486.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_coach_tenure_and_continuity_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2024, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Men midseason coaching-change features` against the active benchmark.
+
+### 2026-03-16 02:02 UTC - Pending Feature Family 23 - Men midseason coaching-change features
+
+- Hypothesis: Men midseason coaching changes may create structural breaks in season-long summaries.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Men midseason coaching-change features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160570.
+- Fold scores: 2021=0.178579, 2022=0.185232, 2023=0.171911, 2024=0.142322, 2025=0.124806.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_midseason_coaching_change_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Men coach tournament-history prior features` against the active benchmark.
+
+### 2026-03-16 02:04 UTC - Pending Feature Family 24 - Men coach tournament-history prior features
+
+- Hypothesis: Men coaches bring reusable tournament priors that team-only models miss.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 18 new feature-view columns to the iteration 38 stack and 18 to the iteration 49 stack for the `Men coach tournament-history prior features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160920.
+- Fold scores: 2021=0.181244, 2022=0.185071, 2023=0.172262, 2024=0.141550, 2025=0.124472.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_coach_tournament_history_prior_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Men program Division-I tenure and transition-recency features` against the active benchmark.
+
+### 2026-03-16 02:06 UTC - Pending Feature Family 25 - Men program Division-I tenure and transition-recency features
+
+- Hypothesis: Program D-I tenure may matter for younger transitional programs on the men's side.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Men program Division-I tenure and transition-recency features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161113.
+- Fold scores: 2021=0.179979, 2022=0.186574, 2023=0.174368, 2024=0.142806, 2025=0.121838.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_program_division_i_tenure_and_transition_recency_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Previous-season secondary-tournament participation features` against the active benchmark.
+
+### 2026-03-16 02:08 UTC - Pending Feature Family 26 - Previous-season secondary-tournament participation features
+
+- Hypothesis: Prior secondary-tournament participation may differentiate fringe postseason programs.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Previous-season secondary-tournament participation features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161198.
+- Fold scores: 2021=0.181622, 2022=0.184252, 2023=0.173666, 2024=0.140939, 2025=0.125513.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/previous_season_secondary_tournament_participation_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2024. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Previous-season secondary-tournament performance features` against the active benchmark.
+
+### 2026-03-16 02:10 UTC - Pending Feature Family 27 - Previous-season secondary-tournament performance features
+
+- Hypothesis: Secondary-tournament performance may capture latent team quality for fringe bids.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Previous-season secondary-tournament performance features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160615.
+- Fold scores: 2021=0.179755, 2022=0.183230, 2023=0.173846, 2024=0.141691, 2025=0.124552.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/previous_season_secondary_tournament_performance_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2022, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Men Massey rank-trend-over-time features` against the active benchmark.
+
+### 2026-03-16 02:13 UTC - Pending Feature Family 28 - Men Massey rank-trend-over-time features
+
+- Hypothesis: Men Massey trend features may capture late-season improvement the current blend misses.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Men Massey rank-trend-over-time features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161425.
+- Fold scores: 2021=0.180448, 2022=0.183953, 2023=0.174819, 2024=0.142600, 2025=0.125304.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_massey_rank_trend_over_time_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Men Massey late-season rank-volatility features` against the active benchmark.
+
+### 2026-03-16 02:19 UTC - Pending Feature Family 29 - Men Massey late-season rank-volatility features
+
+- Hypothesis: Men late-season Massey volatility may identify unstable profiles entering the field.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Men Massey late-season rank-volatility features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160659.
+- Fold scores: 2021=0.180452, 2022=0.181461, 2023=0.174388, 2024=0.142178, 2025=0.124818.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/men_massey_late_season_rank_volatility_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Seed-vs-Massey discrepancy features` against the active benchmark.
+
+### 2026-03-16 02:22 UTC - Pending Feature Family 30 - Seed-vs-Massey discrepancy features
+
+- Hypothesis: Seed versus Massey disagreement may expose bracket mispricing after committee seeding.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 18 new feature-view columns to the iteration 38 stack and 18 to the iteration 49 stack for the `Seed-vs-Massey discrepancy features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160218.
+- Fold scores: 2021=0.178570, 2022=0.180996, 2023=0.172689, 2024=0.143505, 2025=0.125329.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/seed_vs_massey_discrepancy_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2022, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season pace-estimate features` against the active benchmark.
+
+### 2026-03-16 02:25 UTC - Pending Feature Family 31 - Current-season pace-estimate features
+
+- Hypothesis: Current-season pace splits may sharpen matchup translation for tempo-sensitive teams.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season pace-estimate features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161977.
+- Fold scores: 2021=0.182696, 2022=0.183197, 2023=0.177121, 2024=0.140672, 2025=0.126200.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_pace_estimate_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022, 2024. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season offensive-rating features` against the active benchmark.
+
+### 2026-03-16 02:28 UTC - Pending Feature Family 32 - Current-season offensive-rating features
+
+- Hypothesis: Current offensive rating splits may improve absolute scoring-strength estimates.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season offensive-rating features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.159249.
+- Fold scores: 2021=0.175885, 2022=0.183640, 2023=0.173652, 2024=0.142335, 2025=0.120732.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_offensive_rating_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2022, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season defensive-rating features` against the active benchmark.
+
+### 2026-03-16 02:31 UTC - Pending Feature Family 33 - Current-season defensive-rating features
+
+- Hypothesis: Current defensive rating splits may carry more stable tournament signal than raw points allowed.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season defensive-rating features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.162266.
+- Fold scores: 2021=0.181376, 2022=0.185012, 2023=0.174662, 2024=0.145246, 2025=0.125036.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_defensive_rating_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season effective-field-goal features` against the active benchmark.
+
+### 2026-03-16 02:33 UTC - Pending Feature Family 34 - Current-season effective-field-goal features
+
+- Hypothesis: Effective field-goal splits may capture shot-quality and spacing advantages in portable form.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season effective-field-goal features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160321.
+- Fold scores: 2021=0.180934, 2022=0.184555, 2023=0.171109, 2024=0.143271, 2025=0.121734.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_effective_field_goal_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season true-shooting features` against the active benchmark.
+
+### 2026-03-16 02:36 UTC - Pending Feature Family 35 - Current-season true-shooting features
+
+- Hypothesis: True-shooting splits may encode shot-profile efficiency more robustly than raw percentages.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season true-shooting features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161825.
+- Fold scores: 2021=0.180975, 2022=0.187470, 2023=0.172845, 2024=0.145417, 2025=0.122416.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_true_shooting_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season two-point efficiency features` against the active benchmark.
+
+### 2026-03-16 02:38 UTC - Pending Feature Family 36 - Current-season two-point efficiency features
+
+- Hypothesis: Two-point efficiency splits may help on teams that win through interior scoring.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season two-point efficiency features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160430.
+- Fold scores: 2021=0.180389, 2022=0.186651, 2023=0.172472, 2024=0.141372, 2025=0.121268.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_two_point_efficiency_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season three-point efficiency features` against the active benchmark.
+
+### 2026-03-16 02:40 UTC - Pending Feature Family 37 - Current-season three-point efficiency features
+
+- Hypothesis: Three-point efficiency splits may matter disproportionately in upset-prone games.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season three-point efficiency features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.163107.
+- Fold scores: 2021=0.181711, 2022=0.187403, 2023=0.177131, 2024=0.144995, 2025=0.124296.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_three_point_efficiency_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season free-throw accuracy features` against the active benchmark.
+
+### 2026-03-16 02:43 UTC - Pending Feature Family 38 - Current-season free-throw accuracy features
+
+- Hypothesis: Free-throw accuracy splits may help in late-game tournament contexts.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season free-throw accuracy features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161325.
+- Fold scores: 2021=0.183137, 2022=0.183909, 2023=0.171898, 2024=0.142147, 2025=0.125536.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_free_throw_accuracy_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2022. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season shot-mix composition features` against the active benchmark.
+
+### 2026-03-16 02:45 UTC - Pending Feature Family 39 - Current-season shot-mix composition features
+
+- Hypothesis: Shot-mix composition may describe stylistic fit beyond pure efficiency numbers.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season shot-mix composition features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.161397.
+- Fold scores: 2021=0.181918, 2022=0.185023, 2023=0.172380, 2024=0.143233, 2025=0.124433.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_shot_mix_composition_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season assist-rate features` against the active benchmark.
+
+### 2026-03-16 02:49 UTC - Pending Feature Family 40 - Current-season assist-rate features
+
+- Hypothesis: Assist-rate splits may capture ball movement quality and shot creation style.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season assist-rate features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160984.
+- Fold scores: 2021=0.178976, 2022=0.183929, 2023=0.173003, 2024=0.144493, 2025=0.124517.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_assist_rate_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2021, 2022, 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season assist-to-turnover ratio features` against the active benchmark.
+
+### 2026-03-16 02:52 UTC - Pending Feature Family 41 - Current-season assist-to-turnover ratio features
+
+- Hypothesis: Assist-to-turnover splits may capture offensive control that persists in neutral settings.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Current-season assist-to-turnover ratio features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160960.
+- Fold scores: 2021=0.181054, 2022=0.184301, 2023=0.172255, 2024=0.145077, 2025=0.122113.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_assist_to_turnover_ratio_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: 2025. Benchmark remained `iteration_111_official_benchmark` at 0.160402 because this family did not satisfy the 4-of-5 acceptance rule.
+- Next step: Run `Current-season turnover-rate features` against the active benchmark.

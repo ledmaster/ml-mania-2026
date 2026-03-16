@@ -120,7 +120,7 @@ def build_pair_bracket_features(config: baseline.DivisionConfig) -> pl.DataFrame
 
             low_seed = str(low_seed_row["Seed"])
             high_seed = str(high_seed_row["Seed"])
-            seed_pair = tuple(sorted((low_seed, high_seed)))
+            seed_pair = (low_seed, high_seed) if low_seed <= high_seed else (high_seed, low_seed)
             low_opening_slot_index = opening_slot_by_seed.get(low_seed, 0)
             high_opening_slot_index = opening_slot_by_seed.get(high_seed, 0)
             same_region_flag = int(low_seed_row["seed_region"] == high_seed_row["seed_region"])
@@ -129,6 +129,7 @@ def build_pair_bracket_features(config: baseline.DivisionConfig) -> pl.DataFrame
             bracket_rows.append(
                 {
                     "Season": season,
+                    "men_women": int(config.men_women_flag),
                     "LowerTeamID": low_team_id,
                     "HigherTeamID": high_team_id,
                     "low_seed_number": int(low_seed_row["seed_number"]),

@@ -17,47 +17,47 @@
 - [x] Pooled Selection Sunday baseline with current-season Elo
 - [x] Pooled Selection Sunday baseline with current-season team quality
 
-- [ ] Current-season neutral-site-only strength features
-- [ ] Current-season home-road split gap features
-- [ ] Current-season conference-vs-nonconference split features
-- [ ] Current-season preconference-vs-conference-play trajectory features
-- [ ] Current-season rest-day gap features
-- [ ] Current-season schedule-density and fatigue features
-- [ ] Current-season overtime propensity and performance features
-- [ ] Current-season close-game execution features
-- [ ] Current-season blowout tendency features
-- [ ] Current-season margin volatility and consistency features
-- [ ] Current-season common-opponent comparison features
-- [ ] Current-season opponent-tier record features
-- [ ] Current-season rematch familiarity features
-- [ ] Venue familiarity from repeated game-city exposure
-- [ ] Conference tournament participation and win-count features
-- [ ] Conference tournament champion and finalist flags
-- [ ] Conference tournament margin and dominance features
-- [ ] Conference-relative percentile and z-score features
-- [ ] Interconference regular-season strength features
-- [ ] Same-conference matchup and conference-pair interaction features
-- [ ] Recent NCAA conference-performance prior features
-- [ ] Men coach tenure and continuity features
-- [ ] Men midseason coaching-change features
-- [ ] Men coach tournament-history prior features
-- [ ] Men program Division-I tenure and transition-recency features
-- [ ] Previous-season secondary-tournament participation features
-- [ ] Previous-season secondary-tournament performance features
-- [ ] Men Massey rank-trend-over-time features
-- [ ] Men Massey late-season rank-volatility features
-- [ ] Seed-vs-Massey discrepancy features
-- [ ] Current-season pace-estimate features
-- [ ] Current-season offensive-rating features
-- [ ] Current-season defensive-rating features
-- [ ] Current-season effective-field-goal features
-- [ ] Current-season true-shooting features
-- [ ] Current-season two-point efficiency features
-- [ ] Current-season three-point efficiency features
-- [ ] Current-season free-throw accuracy features
-- [ ] Current-season shot-mix composition features
-- [ ] Current-season assist-rate features
-- [ ] Current-season assist-to-turnover ratio features
+- [x] Current-season neutral-site-only strength features
+- [x] Current-season home-road split gap features
+- [x] Current-season conference-vs-nonconference split features
+- [x] Current-season preconference-vs-conference-play trajectory features
+- [x] Current-season rest-day gap features
+- [x] Current-season schedule-density and fatigue features
+- [x] Current-season overtime propensity and performance features
+- [x] Current-season close-game execution features
+- [x] Current-season blowout tendency features
+- [x] Current-season margin volatility and consistency features
+- [x] Current-season common-opponent comparison features
+- [x] Current-season opponent-tier record features
+- [x] Current-season rematch familiarity features
+- [x] Venue familiarity from repeated game-city exposure
+- [x] Conference tournament participation and win-count features
+- [x] Conference tournament champion and finalist flags
+- [x] Conference tournament margin and dominance features
+- [x] Conference-relative percentile and z-score features
+- [x] Interconference regular-season strength features
+- [x] Same-conference matchup and conference-pair interaction features
+- [x] Recent NCAA conference-performance prior features
+- [x] Men coach tenure and continuity features
+- [x] Men midseason coaching-change features
+- [x] Men coach tournament-history prior features
+- [x] Men program Division-I tenure and transition-recency features
+- [x] Previous-season secondary-tournament participation features
+- [x] Previous-season secondary-tournament performance features
+- [x] Men Massey rank-trend-over-time features
+- [x] Men Massey late-season rank-volatility features
+- [x] Seed-vs-Massey discrepancy features
+- [x] Current-season pace-estimate features
+- [x] Current-season offensive-rating features
+- [x] Current-season defensive-rating features
+- [x] Current-season effective-field-goal features
+- [x] Current-season true-shooting features
+- [x] Current-season two-point efficiency features
+- [x] Current-season three-point efficiency features
+- [x] Current-season free-throw accuracy features
+- [x] Current-season shot-mix composition features
+- [x] Current-season assist-rate features
+- [x] Current-season assist-to-turnover ratio features
 - [ ] Current-season turnover-rate features
 - [ ] Current-season steal-rate features
 - [ ] Current-season block-rate features

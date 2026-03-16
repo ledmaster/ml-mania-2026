@@ -119,3 +119,9 @@ In either case, clip the chosen `p_market` to `[0.02, 0.98]` before blending.
 ## Honest Assessment
 
 This adjustment is intentionally conservative because it is not historically validated in this repo. Its purpose is to inject current market information without surrendering the validated gains of the best accepted model available at submission time. If Polymarket is noisy, stale, or thin, this recipe should mostly fall back to the model. If Polymarket is informative, it can still move the submission in the right direction, but only in a controlled way.
+
+
+
+
+
+https://polymarket.com/event/2026-ncaa-tournament-winner
