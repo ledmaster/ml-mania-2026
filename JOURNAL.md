@@ -2455,3 +2455,16 @@
 - Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/secondary_tournament_championship_depth_features/validation_summary.json`.
 - Notes: Rejected. Improved seasons versus the active benchmark: 2022, 2024. The active benchmark remains `Current-season block-rate features` at 0.159473.
 - Next step: Run `Secondary-tournament participation-streak features` against the updated active benchmark.
+
+### 2026-03-16 17:33 UTC - Pending Feature Family 78 - Secondary-tournament participation-streak features
+
+- Hypothesis: Secondary-tournament streaks may proxy the stability of the fringe-postseason tier.
+- Data window: Selection Sunday cutoff. Official Stage 2 validation excluding First Four rows.
+- Validation folds: 2021, 2022, 2023, 2024, 2025.
+- Feature set: Added 12 new feature-view columns to the iteration 38 stack and 12 to the iteration 49 stack for the `Secondary-tournament participation-streak features` family.
+- LightGBM config: Same fixed iteration 111 official router and source-model LightGBM configurations. No routing changes.
+- Mean Brier: 0.160869.
+- Fold scores: 2021=0.180247, 2022=0.185343, 2023=0.174253, 2024=0.141483, 2025=0.123020.
+- Artifacts: `artifacts/iteration_116_pending_feature_family_sweep/full_run/secondary_tournament_participation_streak_features/validation_summary.json`.
+- Notes: Rejected. Improved seasons versus the active benchmark: none. The active benchmark remains `Current-season block-rate features` at 0.159473.
+- Next step: Run `Men Massey elite-system subset consensus features` against the updated active benchmark.
