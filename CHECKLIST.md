@@ -95,5 +95,5 @@
 - [x] Conference tournament path-difficulty features
 - [x] Secondary-tournament championship-depth features
 - [x] Secondary-tournament participation-streak features
-- [ ] Men Massey elite-system subset consensus features
+- [x] Men Massey elite-system subset consensus features
 - [ ] Men Massey top-N bucket-share features
