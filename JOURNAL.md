@@ -2516,3 +2516,13 @@
 - Benchmark artifact: `artifacts/iteration_120_iteration_116_block_rate_nested_men_upset_band_rule_search/validation_summary.json` under `current_snapshot_no_rule_validation`.
 - Historical note: The earlier `0.159473` result remains the accepted benchmark on the older pre-refresh snapshot, but it should now be treated as historical context only.
 - Going forward: All new experiments should be judged against the refreshed-data `0.159773` benchmark unless the older data snapshot is fully restored and revalidated.
+
+### 2026-03-16 20:21 UTC - Seed-baseline unsupervised submission sanity check
+
+- Hypothesis: If the refreshed-data final submission is wired correctly, its seeded 2026 matchup probabilities should show roughly the same correlation to a simple seed-only baseline as the official validation folds.
+- Data window: Official validation folds `2021-2025` excluding First Four rows, plus the 2026 final submission restricted to seeded-seeded matchups. The official-like 2026 check excludes same-seed-line play-in pairs to mirror the research scoring scope.
+- Method: Fit separate men and women logistic seed baselines on historical tournament outcomes using only `delta_seed_number`, always training on seasons strictly before the scored season. Compare Pearson correlation between the refreshed-data current-snapshot block-rate probabilities and the seed-baseline probabilities. The 2026 check is outcome-free and serves only as a structural sanity check.
+- Validation correlation: `2021=0.9432`, `2022=0.9575`, `2023=0.9498`, `2024=0.9526`, `2025=0.9469`; mean `0.9500`, range `[0.9432, 0.9575]`.
+- 2026 submission correlation: Official-like seeded subset `4548` rows overall `0.9575`, with men `0.9519` on `2274` rows and women `0.9653` on `2274` rows. Including the 8 same-seed-line play-in pairs changes the all-seeded correlation only slightly to `0.9574` on `4556` rows.
+- Notes: No model, feature, calibration, or routing changes. The 2026 seeded submission sits inside the historical validation correlation range and near its upper end, which is consistent with a submission aligned to the accepted validation behavior rather than a wiring error.
+- Next step: Keep this as a lightweight final-submission QA check; if needed, add a second sanity pass on seeded-vs-unseeded and prediction-distribution slices.
