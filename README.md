@@ -1,10 +1,12 @@
 # Vibe-coded March Machine Learning Mania 2026 Solution
 
+![Journal experiment progress](artifacts/journal_experiment_history/journal_validation_brier_timeline.png)
+
 I was inspired by [Dimitris Papailiopoulos](https://github.com/anadim/AdderBoard/)'s experiments with autonomous research loops for finding the smallest Transformer that could learn to add two 10-digit numbers.
 
 That made me want to try a semi-autonomous, "vibe-coded" approach on a real machine learning competition.
 
-March Machine Learning Mania felt like a good fit because the dataset is small enough to iterate on locally on my old Intel Mac.
+[March Machine Learning Mania](https://www.kaggle.com/competitions/march-machine-learning-mania-2026/) felt like a good fit because the dataset is small enough to iterate on locally on my old Intel Mac.
 
 The main caveat is that the final leaderboard is noisy and heavily influenced by tournament upsets. A bad final result does not necessarily mean the underlying process was poor, and a good result can still include a fair amount of luck.
 
