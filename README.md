@@ -87,35 +87,88 @@ Refreshed-snapshot fold scores: `2021=0.178380`, `2022=0.185079`, `2023=0.171144
 
 A few days before the end, the local Kaggle data was refreshed and some rows were corrected. That changed the validation scores slightly, so the numbers shown here are the post-refresh ones used for the final archived submission.
 
-## Final Model
+## Final Solution
 
 The final solution is a routed blend of multiple accepted LightGBM margin-model families built on bracket-aware Selection Sunday features.
 
-At a high level, the stack does the following:
+### Features
 
-- builds pooled matchup tables with seeds, matchup geometry, same-season team stats, and tournament-focused quality views
-- trains multiple complementary LightGBM margin models from earlier accepted branches
-- converts raw margins into two calibrated probability views using nested out-of-fold calibration
-- routes those calibrated probabilities through separate men and women gap tables
-- carries the accepted current-season block-rate feature family into the final benchmark and submission path
+The final feature stack starts from a pooled, submission-aligned matchup table where every row is oriented as `LowerTeamID` versus `HigherTeamID`.
 
-## Reproduce The Base Submission
+The core feature groups are:
 
-This repo does not currently include a pinned environment file, package config, or Makefile. Reproduction is therefore script-first and assumes you install the required Python dependencies yourself.
+- current-season team box-score averages and matchup deltas, including score, field-goal attempts, rebounding, blocks, fouls, opponent box-score stats, and average point differential
+- tournament seed context, including raw seed values, numeric seed differences, and a shared default seed fallback for unseeded rows
+- bracket geometry derived from tournament slots, such as `possible_round`, same-region flags, Final Four side, play-in indicators, opening-slot indices, opening-slot gap, first-weekend pod, and regional quadrant structure
+- bracket interaction features such as `possible_round x delta_seed_number`, `same_region_flag x delta_seed_number`, `same_final_four_side_flag x delta_seed_number`, and related slot/round interactions
+- same-season tournament-focused quality views carried forward from earlier notebook-inspired branches:
+  - `vilnius_quality`
+  - `capped_margin_quality`
+  - `seed_closure_quality` on the alternative branch
+- the final accepted `Current-season block-rate features` family, which adds split views for overall block rate, late-season block rate, neutral-site block rate, and home-road block-rate gap, each represented as `low`, `high`, and `delta` columns
 
-Place the Kaggle CSV files under `data/`, then run from the repository root:
+In practical terms, the final archived submission reuses the official feature-family driver's two source tables: the iteration 38-style bracket-aware pooled stack and the iteration 49-style alternative stack with `seed_closure_quality`, then layers the accepted block-rate family onto both.
 
-```bash
-python scripts/generate_final_stage2_current_snapshot_block_rate_submission.py
-```
+### Models
 
-That script:
+The important model families are:
 
-- validates the 2026 snapshot facts before predicting
-- reproduces the refreshed-data benchmark recorded in [`artifacts/iteration_120_iteration_116_block_rate_nested_men_upset_band_rule_search/validation_summary.json`](artifacts/iteration_120_iteration_116_block_rate_nested_men_upset_band_rule_search/validation_summary.json)
-- writes the base submission to [`submissions/2026_stage2_current_snapshot_block_rate.csv`](submissions/2026_stage2_current_snapshot_block_rate.csv)
-- writes an exact reproduction check to [`artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json`](artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json)
-- writes snapshot facts and feature manifests to [`artifacts/final_stage2_current_snapshot_block_rate/submission_manifest.json`](artifacts/final_stage2_current_snapshot_block_rate/submission_manifest.json)
+- `iteration_38` feature-stack regressor:
+  - pooled bracket-aware Selection Sunday model with Vilnius filtered quality plus capped-margin quality
+- `iteration_41` tuned regressor:
+  - an Optuna-tuned pooled LightGBM regressor trained on the same iteration 38 feature table
+- `iteration_44` division-specific composition:
+  - men use the accepted iteration 38 regressor
+  - women use the tuned iteration 41 regressor
+- `iteration_49` alternative branch:
+  - extends the iteration 38 stack with two-hop `seed_closure_quality`
+- `iteration_53` benchmark branch:
+  - blends iteration 44 and the capped seed-closure alternative at raw-margin level with weights `0.75 / 0.25`
+
+Those earlier model families are then reused as the source models for the late-stage probability blend that powers the final official benchmark and submission script.
+
+### Calibration
+
+All source models predict margin first, not probability directly. The repo then maps margins to probabilities with nested out-of-fold logistic calibration.
+
+There are two calibrated probability views in the late-stage stack:
+
+- `iteration_69`:
+  - raw margin = `0.955 * benchmark + 0.020 * iteration_38 + 0.015 * iteration_49 + 0.010 * iteration_41`
+  - calibrated with the benchmark branch's bracket-aware calibration lineage
+- `iteration_71`:
+  - raw margin = `0.965 * benchmark + 0.020 * iteration_38 + 0.015 * iteration_49`
+  - calibrated with the division-aware calibration lineage used in the later official branch
+
+Both calibrators are fit using only prior seasons relative to the scored season. In other words, the final probability mapping keeps the same walk-forward discipline as the model-selection loop instead of fitting a single global calibrator on all historical rows.
+
+### Ensemble
+
+The final ensemble happens in two layers.
+
+First, the system builds the two calibrated probability views above: `iteration_69` and `iteration_71`.
+
+Second, it routes between them using men- and women-specific probability-gap tables based on `abs(iteration_71 - iteration_69)`.
+
+The fixed official router used by the final archived submission is:
+
+- men:
+  - low gap `<= 0.040`: use `44%` iteration 71 and `56%` iteration 69
+  - mid gap `<= 0.0425`: use `34%` iteration 71 and `66%` iteration 69
+  - high gap `> 0.0425`: use `38%` iteration 71 and `62%` iteration 69
+- women:
+  - low gap `<= 0.054`: use iteration 71 only
+  - mid gap `<= 0.065`: use iteration 69 only
+  - high gap `<= 0.080`: use iteration 69 only
+  - extreme gap `> 0.080`: use `24%` iteration 71 and `76%` iteration 69
+
+That routed blend was the accepted official benchmark before the final feature sweep. The final improvement was to keep that routing logic fixed and add the `Current-season block-rate features` family on top, which is why the archived post-refresh submission is best described as a block-rate-enhanced version of the accepted official routed blend rather than a brand-new model family.
+
+## Polymarket Overlay
+
+Historically competitors used outside information like 538 predicted probabilities. Some past winning solutions are based on simply adjusting these odds in a smart way.
+
+As prediction markets tend to be great information aggregators, I asked Codex to extract the games that had markets available on Polymarket and then adjust our solution predictions based on the market probabilities and liquidity.
 
 ## Repository Guide
 
