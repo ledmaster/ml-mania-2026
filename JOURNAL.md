@@ -2526,3 +2526,13 @@
 - 2026 submission correlation: Official-like seeded subset `4548` rows overall `0.9575`, with men `0.9519` on `2274` rows and women `0.9653` on `2274` rows. Including the 8 same-seed-line play-in pairs changes the all-seeded correlation only slightly to `0.9574` on `4556` rows.
 - Notes: No model, feature, calibration, or routing changes. The 2026 seeded submission sits inside the historical validation correlation range and near its upper end, which is consistent with a submission aligned to the accepted validation behavior rather than a wiring error.
 - Next step: Keep this as a lightweight final-submission QA check; if needed, add a second sanity pass on seeded-vs-unseeded and prediction-distribution slices.
+
+### 2026-03-17 14:06 UTC - Conservative Polymarket title-futures overlay candidate
+
+- Hypothesis: Men’s Polymarket title futures may reveal mild team-level bias even when direct game markets are sparse, but the safest use is a tightly capped seeded-field overlay rather than a full-board replacement.
+- Data window: Current 2026 men’s title-futures board from `2026-ncaa-tournament-winner`, normalized to fair probabilities, applied on top of `submissions/2026_stage2_current_snapshot_block_rate_polymarket_quintile_blend_2026-03-17.csv`.
+- Method: Exact men’s bracket dynamic programming over `MNCAATourneySeeds.csv` and `MNCAATourneySlots.csv` to compare model-implied title odds to Polymarket fair title odds, then convert the team-level logit gaps into small team offsets with `alpha=0.10`, offset cap `±0.10`, and per-game probability cap `±0.03` on seeded men field pairs only.
+- Artifacts: `artifacts/polymarket_title_bias_2026-03-17/team_title_bias.csv`, `artifacts/polymarket_title_overlay_conservative_2026-03-17/adjusted_rows.csv`, `artifacts/polymarket_title_overlay_conservative_2026-03-17/summary.json`.
+- Output submission: `submissions/2026_stage2_current_snapshot_block_rate_polymarket_quintile_blend_title_conservative_2026-03-17.csv`.
+- Notes: This is a submission-time exploratory overlay only, not a validated model change. It adjusted `2278` seeded men field rows with mean absolute move `0.00562`, max move `0.03`, and `14` rows hitting the move cap. The strongest positive team offsets favored St John’s, Wisconsin, UCLA, and BYU, while the strongest negative offsets pushed down Virginia, Iowa State, Duke, and Nebraska.
+- Next step: If this candidate is worth considering for a live entry, compare it side-by-side against the already submitted direct-game Polymarket overlay and decide whether the futures signal is additive or too noisy.
