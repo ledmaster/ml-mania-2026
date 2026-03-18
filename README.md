@@ -22,7 +22,7 @@ In practice, only the rows corresponding to games that were actually played matt
 
 The evaluation metric was Brier score, which in this setting is just mean squared error on predicted win probabilities.
 
-## A crucial human part: validation
+## A Crucial Human Part: Validation Splits
 
 Validation for time-series problems can get tricky very quickly. Often it is enough to make sure the training data comes strictly before the validation data, but that was not enough here.
 
@@ -44,7 +44,16 @@ If the validation setup is weak, they will eventually find ways to look better w
 
 Getting the validation rules right was probably the most important human part of the whole process, as it was based on my hard-earned experience.
 
-## How did I "validate" the final submission
+## Local Validation Protocol
+
+- Validation folds are the latest 5 completed seasons: `2021-2025`.
+- Each fold trains only on prior seasons.
+- Historical feature construction respects a Selection Sunday style information cutoff.
+- Official evaluation excludes actual First Four rows to match the competition scoring surface.
+- A candidate is accepted only if it lowers mean Brier and improves at least 4 of the 5 folds.
+- Final submission generation first reproduces the saved refreshed-data benchmark exactly and aborts if the numbers do not match.
+
+## How Did I "Validate" The Final Submission
 
 A rule I had is to not look at the code, only interact with Codex and documentation-style files. For the final submission, I wanted to make sure that Codex reproduced the best solution found during research correctly.
 
@@ -72,19 +81,15 @@ It did not prove the submission was good, but it was a strong sign that Codex ha
 
 | Snapshot | Meaning | Mean Brier | Artifact |
 | --- | --- | ---: | --- |
-| Pre-refresh accepted benchmark | Best accepted historical benchmark from the feature sweep | 0.159473 | [`artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_block_rate_features/validation_summary.json`](artifacts/iteration_116_pending_feature_family_sweep/full_run/current_season_block_rate_features/validation_summary.json) |
 | Refreshed current snapshot | Reproduced benchmark used for the archived base submission | 0.159773 | [`artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json`](artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json) |
-| Archived base submission | Rebuilt 2026 Stage 2 submission on the refreshed data snapshot | n/a | [`submissions/2026_stage2_current_snapshot_block_rate.csv`](submissions/2026_stage2_current_snapshot_block_rate.csv) |
-
-Pre-refresh fold scores: `2021=0.178115`, `2022=0.185049`, `2023=0.170476`, `2024=0.141028`, `2025=0.122699`.
 
 Refreshed-snapshot fold scores: `2021=0.178380`, `2022=0.185079`, `2023=0.171144`, `2024=0.142189`, `2025=0.122073`.
 
-These two validation numbers come from different local data snapshots after the Kaggle files were refreshed, so they should not be compared as if they were produced on identical inputs.
+A few days before the end, the local Kaggle data was refreshed and some rows were corrected. That changed the validation scores slightly, so the numbers shown here are the post-refresh ones used for the final archived submission.
 
 ## Final Model
 
-The final base pipeline is not a single LightGBM model. It is a routed blend of multiple accepted LightGBM margin-model families built on bracket-aware Selection Sunday features.
+The final solution is a routed blend of multiple accepted LightGBM margin-model families built on bracket-aware Selection Sunday features.
 
 At a high level, the stack does the following:
 
@@ -93,17 +98,6 @@ At a high level, the stack does the following:
 - converts raw margins into two calibrated probability views using nested out-of-fold calibration
 - routes those calibrated probabilities through separate men and women gap tables
 - carries the accepted current-season block-rate feature family into the final benchmark and submission path
-
-The current-season block-rate upgrade adds block-rate split views rather than replacing the earlier stack. The accepted block-rate family contributes overall, late-season, neutral-site, and home-road-gap block-rate signals on top of the already accepted routed benchmark.
-
-## Validation Protocol
-
-- Validation folds are the latest 5 completed seasons: `2021-2025`.
-- Each fold trains only on prior seasons.
-- Historical feature construction respects a Selection Sunday style information cutoff.
-- Official evaluation excludes actual First Four rows to match the competition scoring surface.
-- A candidate is accepted only if it lowers mean Brier and improves at least 4 of the 5 folds.
-- Final submission generation first reproduces the saved refreshed-data benchmark exactly and aborts if the numbers do not match.
 
 ## Reproduce The Base Submission
 
