@@ -1,6 +1,6 @@
 # Vibe-coded March Machine Learning Mania 2026 Solution
 
-![Journal experiment progress](artifacts/journal_experiment_history/journal_validation_brier_timeline.png)
+![Journal experiment progress](docs/journal_validation_brier_timeline.png)
 
 I was inspired by [Dimitris Papailiopoulos](https://github.com/anadim/AdderBoard/)'s experiments with autonomous research loops for finding the smallest Transformer that could learn to add two 10-digit numbers.
 
