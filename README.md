@@ -83,17 +83,19 @@ More than a decade of Kaggle and machine learning experience taught me to never 
 
 In this case it meant looking at [previous seasons winning solutions](https://www.kaggle.com/code/sudalairajkumar/winning-solutions-of-kaggle-competitions), downloading their notebooks and instructing Codex to design experiments to use their methods in our pipeline.
 
-[AI: results?]
+Most literal notebook translations did not survive contact with the repo's validation rule.
 
-## Results
+Early attempts to port prior-season `team_quality`, selected-stat subsets, isotonic calibration, extra Massey summaries, Mike Kim's late-season form and matchup priors, and Vilnius's spline calibration, Elo, and stat-pruning ideas all failed the repo's acceptance rule and were rejected.
 
-| Snapshot | Meaning | Mean Brier | Artifact |
-| --- | --- | ---: | --- |
-| Refreshed current snapshot | Reproduced benchmark used for the archived base submission | 0.159773 | [`artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json`](artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json) |
+But the notebooks still helped a lot because they pointed us toward the right abstractions.
 
-Refreshed-snapshot fold scores: `2021=0.178380`, `2022=0.185079`, `2023=0.171144`, `2024=0.142189`, `2025=0.122073`.
+The GOTO and third-place notebooks pushed Codex toward bracket geometry and bracket-aware calibration, which became the accepted iterations 24 and 26.
 
-A few days before the end, the local Kaggle data was refreshed and some rows were corrected. That changed the validation scores slightly, so the numbers shown here are the post-refresh ones used for the final archived submission.
+Mike Kim's seeded-team filtered-quality idea was an even bigger win and improved all 5 validation folds in iteration 28.
+
+Then the Vilnius notebook's unregularized filtered-quality fit beat Mike's version in iteration 32, and the capped-margin follow-up became the additive second quality view in iteration 38, which improved all 5 folds again.
+
+So the notebooks were useful less as blueprints to copy and more as a map of promising ideas that could be translated, stress-tested, and kept only when they actually held up in our validation scheme.
 
 ## Final Solution
 
@@ -181,6 +183,17 @@ As prediction markets tend to be great information aggregators, I asked Codex to
 The first overlay used direct head-to-head Polymarket moneylines when they could be mapped cleanly to Kaggle rows. Codex blended those market probabilities with the final base submission in logit space, used liquidity-quintile weights from `0.1` to `0.5`, and capped each row's move at `0.05`. That direct-game overlay only touched `28` submission rows. The archived submission and audit files are still in the repo, but the full code path that produced that direct-game blend is not preserved here.
 
 The second overlay, which is preserved in code, used Polymarket's 2026 men's title-futures board instead of individual game markets. I asked Codex to fetch the `2026-ncaa-tournament-winner` board, normalize it to fair title probabilities, compare those prices to the model-implied title odds from exact bracket dynamic programming over the men's seeded field, convert the resulting team-level logit gaps into small team offsets, and then push those offsets back into seeded men field matchups only. That version used `alpha=0.10`, a team-offset cap of `±0.10`, and a per-game move cap of `±0.03`, and it adjusted `2278` seeded men rows.
+
+## Results
+
+| Snapshot | Meaning | Mean Brier | Artifact |
+| --- | --- | ---: | --- |
+| Refreshed current snapshot | Reproduced benchmark used for the archived base submission | 0.159773 | [`artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json`](artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json) |
+
+Refreshed-snapshot fold scores: `2021=0.178380`, `2022=0.185079`, `2023=0.171144`, `2024=0.142189`, `2025=0.122073`.
+
+A few days before the end, the local Kaggle data was refreshed and some rows were corrected. That changed the validation scores slightly, so the numbers shown here are the post-refresh ones used for the final archived submission.
+
 
 ## Repository Guide
 
