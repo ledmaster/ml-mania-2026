@@ -77,6 +77,14 @@ That was reassuring to me because the 2026 submission sat comfortably inside the
 
 It did not prove the submission was good, but it was a strong sign that Codex had reproduced the accepted model behavior instead of drifting into some bug.
 
+## Another Human Intervention: Never Start From Scratch
+
+More than a decade of Kaggle and machine learning experience taught me to never start a solution from scratch. Always look for solutions that tried to solve the same problem or similar problems.
+
+In this case it meant looking at [previous seasons winning solutions](https://www.kaggle.com/code/sudalairajkumar/winning-solutions-of-kaggle-competitions), downloading their notebooks and instructing Codex to design experiments to use their methods in our pipeline.
+
+[AI: results?]
+
 ## Results
 
 | Snapshot | Meaning | Mean Brier | Artifact |
@@ -178,42 +186,3 @@ The second overlay, which is preserved in code, used Polymarket's 2026 men's tit
 
 - [JOURNAL.md](JOURNAL.md): full experiment log, including every accepted and rejected run.
 - [scripts/generate_final_stage2_current_snapshot_block_rate_submission.py](scripts/generate_final_stage2_current_snapshot_block_rate_submission.py): canonical public entrypoint for rebuilding the archived base submission.
-- [scripts/official_current_block_rate_benchmark.py](scripts/official_current_block_rate_benchmark.py): benchmark utilities, cached fold inputs, and the final men/women router used by the base submission path.
-- [scripts/official_feature_family_driver.py](scripts/official_feature_family_driver.py): shared framework for official feature-family evaluation, benchmark state, and acceptance rules.
-- [scripts/train_iteration_116_pending_feature_family_sweep.py](scripts/train_iteration_116_pending_feature_family_sweep.py): feature-family sweep that accepted the current-season block-rate upgrade.
-- [scripts/train_iteration_111_iteration_110_official_joint_men_post_threshold_women_tail_blend.py](scripts/train_iteration_111_iteration_110_official_joint_men_post_threshold_women_tail_blend.py): fixed official router configuration that the later block-rate benchmark builds on.
-- [scripts/official_feature_family_current_season.py](scripts/official_feature_family_current_season.py): current-season team-feature construction, including the block-rate signals used in the accepted family.
-
-## Submission-Time Overlays
-
-The repo also archives Polymarket-based submission-time experiments. These are not part of the validated benchmark above.
-
-- [POLY-ODDS-BLEND.md](POLY-ODDS-BLEND.md): notes for a conservative direct-game market blend policy.
-- [scripts/analyze_polymarket_title_bias.py](scripts/analyze_polymarket_title_bias.py): computes team-level title-futures bias from Polymarket's 2026 men's title market.
-- [scripts/generate_conservative_polymarket_title_overlay_submission.py](scripts/generate_conservative_polymarket_title_overlay_submission.py): applies a tightly capped title-futures overlay on top of an existing submission.
-- [`submissions/2026_stage2_current_snapshot_block_rate_polymarket_quintile_blend_title_conservative_2026-03-17.csv`](submissions/2026_stage2_current_snapshot_block_rate_polymarket_quintile_blend_title_conservative_2026-03-17.csv): archived title-futures overlay variant.
-
-Important caveats:
-
-- The Polymarket overlays were not validated under the repo's 5-fold walk-forward acceptance rule.
-- The archived direct-game Polymarket submission file [`submissions/2026_stage2_current_snapshot_block_rate_polymarket_quintile_blend_2026-03-17.csv`](submissions/2026_stage2_current_snapshot_block_rate_polymarket_quintile_blend_2026-03-17.csv) is present, but this repo snapshot does not include the full code path that produced that direct-game blend.
-
-## Research Lineage
-
-The short version of the search history is:
-
-1. Move from preseason-only baselines to Selection Sunday-safe, bracket-aware pooled matchup models.
-2. Add same-season filtered-quality views inspired by prior winning notebook ideas, especially the Vilnius filtered-quality branch.
-3. Switch to division-specific margin models and conservative blended margin views to capture complementary men and women behavior.
-4. Freeze an official-score router that excludes First Four rows and mixes calibrated probability views differently for men and women.
-5. Run an exhaustive pending-feature-family sweep and accept the current-season block-rate family as the last meaningful feature upgrade.
-6. Rebuild the final base submission on the refreshed local data snapshot and verify that the saved refreshed-data benchmark reproduces exactly before writing the submission.
-
-For the full trail, start with [JOURNAL.md](JOURNAL.md).
-
-## Limits
-
-- This README does not claim a final leaderboard position or placement.
-- The public base pipeline is reproducible from the current repo; some archived submission variants are not.
-- The direct-game and title-futures Polymarket overlays are archival submission-time experiments, not validated model improvements.
-- There is no pinned environment definition in the current repo snapshot, so exact package versions are not yet documented here.
