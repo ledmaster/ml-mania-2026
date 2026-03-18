@@ -44,6 +44,29 @@ If the validation setup is weak, they will eventually find ways to look better w
 
 Getting the validation rules right was probably the most important human part of the whole process, as it was based on my hard-earned experience.
 
+## How did I "validate" the final submission
+
+A rule I had is to not look at the code, only interact with Codex and documentation-style files. For the final submission, I wanted to make sure that Codex reproduced the best solution found during research correctly.
+
+As I obviously didn't have labels for the 2026 matchups, I asked Codex to do an "unsupervised" sanity check on the final submission.
+
+The check I asked for was simple: build a very basic reference model based only on seed differences.
+
+For each historical validation season, Codex fit separate men’s and women’s logistic seed baselines using only `delta_seed_number`, always training on seasons strictly before the scored season.
+
+Then it compared the final model’s predicted probabilities against that seed-only baseline using Pearson correlation, restricted to seeded-versus-seeded matchups.
+
+I was not using the seed baseline as a real model. I only wanted a cheap structural check.
+
+If the final 2026 submission was wired correctly, its seeded-game predictions should look broadly similar to the historical relationship between the accepted model and a simple seed-based benchmark.
+
+On the official validation folds, that correlation was very stable: `2021=0.9432`, `2022=0.9575`, `2023=0.9498`, `2024=0.9526`, `2025=0.9469`, with a mean of `0.9500`.
+
+For the 2026 submission, the same comparison gave `0.9575` overall on the official-like seeded subset, with men at `0.9519` and women at `0.9653`.
+
+That was reassuring to me because the 2026 submission sat comfortably inside the historical validation range.
+
+It did not prove the submission was good, but it was a strong sign that Codex had reproduced the accepted model behavior instead of drifting into some bug.
 
 ## Results
 
