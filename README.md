@@ -20,13 +20,13 @@ Kaggle asked for a probability for every possible same-division 2026 matchup in 
 
 In practice, only the rows corresponding to games that were actually played mattered for scoring, but the model had to be able to generate probabilities for the full matchup universe.
 
-[AI: add brief description of Brier score, the competition eval metric]
+The evaluation metric was Brier score, which in this setting is just mean squared error on predicted win probabilities.
 
 ## A crucial human part: validation
 
 Validation splits for time-series can get tricky very fast. Usually a simple split that keeps the training data in the past in relation to the validation data is already enough.
 
-In cases like this one, where there's heavy drift as the time passes (AI: expand on what drift means), I knew better than to blindly trust the average score on the validation set.
+In cases like this one, where there's heavy drift over time because team quality, play styles, selection dynamics, and the usefulness of different signals all change from season to season, I knew better than to blindly trust the average score on the validation set.
 
 Let's say you decide to use all data since 2021 for validation. You might experiment with a change that improves 2023 a lot, but  worsens the other seasons, and still moves your average Brier down. This is not robust.
 
