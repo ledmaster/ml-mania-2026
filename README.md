@@ -168,7 +168,11 @@ That routed blend was the accepted official benchmark before the final feature s
 
 Historically competitors used outside information like 538 predicted probabilities. Some past winning solutions are based on simply adjusting these odds in a smart way.
 
-As prediction markets tend to be great information aggregators, I asked Codex to extract the games that had markets available on Polymarket and then adjust our solution predictions based on the market probabilities and liquidity.
+As prediction markets tend to be great information aggregators, I asked Codex to try two conservative Polymarket overlays at submission time.
+
+The first overlay used direct head-to-head Polymarket moneylines when they could be mapped cleanly to Kaggle rows. Codex blended those market probabilities with the final base submission in logit space, used liquidity-quintile weights from `0.1` to `0.5`, and capped each row's move at `0.05`. That direct-game overlay only touched `28` submission rows. The archived submission and audit files are still in the repo, but the full code path that produced that direct-game blend is not preserved here.
+
+The second overlay, which is preserved in code, used Polymarket's 2026 men's title-futures board instead of individual game markets. I asked Codex to fetch the `2026-ncaa-tournament-winner` board, normalize it to fair title probabilities, compare those prices to the model-implied title odds from exact bracket dynamic programming over the men's seeded field, convert the resulting team-level logit gaps into small team offsets, and then push those offsets back into seeded men field matchups only. That version used `alpha=0.10`, a team-offset cap of `±0.10`, and a per-game move cap of `±0.03`, and it adjusted `2278` seeded men rows.
 
 ## Repository Guide
 
