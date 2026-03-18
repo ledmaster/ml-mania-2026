@@ -24,23 +24,26 @@ The evaluation metric was Brier score, which in this setting is just mean square
 
 ## A crucial human part: validation
 
-Validation splits for time-series can get tricky very fast. Usually a simple split that keeps the training data in the past in relation to the validation data is already enough.
+Validation for time-series problems can get tricky very quickly. Often it is enough to make sure the training data comes strictly before the validation data, but that was not enough here.
 
-In cases like this one, where there's heavy drift over time because team quality, play styles, selection dynamics, and the usefulness of different signals all change from season to season, I knew better than to blindly trust the average score on the validation set.
+March Madness has a lot of season-to-season drift. Team quality changes, play styles change, selection dynamics change, and the usefulness of a given feature family can shift meaningfully from one year to the next.
 
-Let's say you decide to use all data since 2021 for validation. You might experiment with a change that improves 2023 a lot, but  worsens the other seasons, and still moves your average Brier down. This is not robust.
+Because of that, I did not want to trust a single average validation score without looking at how the change behaved across individual seasons.
 
-So from the start I put a rule of only accepting improvements that improved at least 4 of the 5 years of the validation. Strict enough to avoid pitfalls, but still cutting some slack for quirks of a specific year.
+For example, a model change might help a lot in 2023, hurt 2021, 2022, 2024, and 2025 a little, and still come out ahead on the average Brier score.
 
-RL-ed models love to reward hack, and reward hacking on a bad validation is catastrophic, so it's very important to understand the balance between allowing the model to do its thing and decrease the chances of wasting time and tokens.
+That is not the kind of improvement I wanted to accept. It is too easy to mistake a year-specific quirk for a real gain.
 
-## Overview
+So from the start I used a simple rule: a change only counted as an improvement if it lowered the mean validation Brier and improved at least 4 of the 5 validation seasons.
 
-- Competition scope: March Machine Learning Mania 2026, Stage 2 only.
-- Modeling rule: LightGBM only, including all accepted component models and blends.
-- Prediction target: `Pred = P(lower TeamID wins)` for every same-division 2026 matchup in `data/SampleSubmissionStage2.csv`.
-- Validation rule: 5-fold walk-forward by season on the official Stage 2 scoring surface, excluding First Four rows.
-- Repo shape: research scripts plus saved artifacts.
+That was strict enough to block a lot of fragile ideas, but not so strict that a single weird tournament year killed every promising direction.
+
+Agentic systems are very good at exploiting weaknesses in the objective you give them.
+
+If the validation setup is weak, they will eventually find ways to look better without actually becoming more robust.
+
+Getting the validation rules right was probably the most important human part of the whole process, as it was based on my hard-earned experience.
+
 
 ## Results
 
