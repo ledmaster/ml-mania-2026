@@ -53,7 +53,7 @@ Getting the validation rules right was probably the most important human part of
 - Historical feature construction respects a Selection Sunday style information cutoff.
 - Official evaluation excludes actual First Four rows to match the competition scoring surface.
 - A candidate is accepted only if it lowers mean Brier and improves at least 4 of the 5 folds.
-- Final submission generation first reproduces the saved refreshed-data benchmark exactly and aborts if the numbers do not match.
+- Final submission generation first reproduces the saved refreshed-data benchmark within the stored tolerance and aborts if the numbers do not match.
 
 ## How Did I "Validate" The Final Submission
 
@@ -133,7 +133,8 @@ The important model families are:
   - men use the accepted iteration 38 regressor
   - women use the tuned iteration 41 regressor
 - `iteration_49` alternative branch:
-  - extends the iteration 38 stack with two-hop `seed_closure_quality`
+  - extends the iteration 38 feature stack with two-hop `seed_closure_quality`
+  - keeps the iteration 44 division-specific model and calibration setup on that alternative table
 - `iteration_53` benchmark branch:
   - blends iteration 44 and the capped seed-closure alternative at raw-margin level with weights `0.75 / 0.25`
 
