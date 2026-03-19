@@ -1,4 +1,6 @@
-# Vibe-coded March Machine Learning Mania 2026 Solution
+# A Kaggle Grandmaster Tries to Semi-Automate Himself
+
+An experiment in turning years of machine learning experience into an research loop that could run on its own.
 
 ![Journal experiment progress](docs/journal_validation_brier_timeline.png)
 
