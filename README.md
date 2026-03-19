@@ -181,17 +181,26 @@ That routed blend was the accepted official benchmark before the final feature s
 
 Historically competitors used outside information like 538 predicted probabilities. Some past winning solutions are based on simply adjusting these odds in a smart way.
 
-As prediction markets tend to be great information aggregators, I asked Codex to try two conservative Polymarket overlays at submission time.
+As prediction markets tend to be great information aggregators, I asked Codex to try several submission-time Polymarket overlays.
 
-The first overlay used direct head-to-head Polymarket moneylines when they could be mapped cleanly to Kaggle rows. Codex blended those market probabilities with the final base submission in logit space, used liquidity-quintile weights from `0.1` to `0.5`, and capped each row's move at `0.05`. That direct-game overlay only touched `28` submission rows. The archived submission and audit files are still in the repo, but the full code path that produced that direct-game blend is not preserved here.
+The first overlay used direct head-to-head Polymarket moneylines when they could be mapped cleanly to Kaggle rows. Codex blended those market probabilities with the final base submission in logit space, used liquidity-quintile weights from `0.1` to `0.5`, and capped each row's move at `0.05`. That direct-game overlay only touched `28` submission rows.
 
 The second overlay, which is preserved in code, used Polymarket's 2026 men's title-futures board instead of individual game markets. I asked Codex to fetch the `2026-ncaa-tournament-winner` board, normalize it to fair title probabilities, compare those prices to the model-implied title odds from exact bracket dynamic programming over the men's seeded field, convert the resulting team-level logit gaps into small team offsets, and then push those offsets back into seeded men field matchups only. That version used `alpha=0.10`, a team-offset cap of `±0.10`, and a per-game move cap of `±0.03`, and it adjusted `2278` seeded men rows.
+
+A few hour before the end, I made a more aggressive direct-market decision.
+
+Instead of blending direct moneylines, I told Codex to replace the model probability outright with the current Polymarket bid/ask midpoint whenever a live March Madness head-to-head market could be uniquely mapped and had `volume > 10000`. That aggressive direct overlay touched `31` rows.
+
+One or two games with a slightly better prediction can be the difference between 100s of places in the final leaderboard, and I don't believe our model is better than the market-aggregated info, so it stands to see how much of a difference this will make.
+
+After that, I kept those `31` direct replacements fixed and applied the conservative men's title-futures overlay only to the remaining eligible seeded-field rows.
 
 ## Results
 
 | Snapshot | Meaning | Mean Brier | Artifact |
 | --- | --- | ---: | --- |
 | Refreshed current snapshot | Reproduced benchmark used for the archived base submission | 0.159773 | [`artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json`](artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json) |
+| Final Kaggle result | Fill in after the competition ends: final rank, score, and the submission that counted | TBD | TBD |
 
 Refreshed-snapshot fold scores: `2021=0.178380`, `2022=0.185079`, `2023=0.171144`, `2024=0.142189`, `2025=0.122073`.
 

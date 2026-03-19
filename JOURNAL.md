@@ -2536,3 +2536,31 @@
 - Output submission: `submissions/2026_stage2_current_snapshot_block_rate_polymarket_quintile_blend_title_conservative_2026-03-17.csv`.
 - Notes: This is a submission-time exploratory overlay only, not a validated model change. It adjusted `2278` seeded men field rows with mean absolute move `0.00562`, max move `0.03`, and `14` rows hitting the move cap. The strongest positive team offsets favored St John’s, Wisconsin, UCLA, and BYU, while the strongest negative offsets pushed down Virginia, Iowa State, Duke, and Nebraska.
 - Next step: If this candidate is worth considering for a live entry, compare it side-by-side against the already submitted direct-game Polymarket overlay and decide whether the futures signal is additive or too noisy.
+
+### 2026-03-19 13:31 UTC - Aggressive direct Polymarket replacement overlay
+
+- Hypothesis: For live March Madness games with sufficiently liquid direct Polymarket moneylines, a hard replacement with the market midpoint may outperform the validated model on those rows despite being much more aggressive than the earlier bounded overlay.
+- Data window: Live Polymarket March Madness direct game markets from `https://gamma-api.polymarket.com/events?tag_slug=march-madness&closed=false&limit=500`, applied on top of `submissions/2026_stage2_current_snapshot_block_rate.csv`.
+- Validation folds: None. Submission-time live overlay only.
+- Feature set: No LightGBM feature or model changes. Replaced eligible submission rows with the oriented bid/ask midpoint from uniquely mapped direct game markets when `volume > 10000`.
+- LightGBM config: Unchanged from the refreshed-data current-snapshot block-rate benchmark. Overlay only.
+- Mean Brier: Not available. No historical validation for this live-only overlay.
+- Fold scores: Not available.
+- Artifacts: `artifacts/polymarket_direct_replace_volume_gt_10k/adjusted_rows.csv`, `artifacts/polymarket_direct_replace_volume_gt_10k/manifest.json`.
+- Output submission: `submissions/2026_stage2_current_snapshot_block_rate_polymarket_direct_replace_volume_gt_10k.csv`.
+- Notes: Applied `31` direct-market replacements and skipped `1` discovered March Madness event because its live volume was not above `10000`. Submission sanity checks passed: exact `132133` rows, preserved ID order, no nulls, finite predictions, and all probabilities in `[0, 1]`. The aggressive override produced mean absolute move `0.05498` across changed rows, max move `0.17696`, `16` rows with move at least `0.05`, and `5` rows with move at least `0.10`.
+- Next step: Compare this aggressive direct-replacement submission against the conservative direct-moneyline and title-futures overlays before deciding whether the loss of model smoothing is acceptable.
+
+### 2026-03-19 13:37 UTC - Aggressive direct replacement plus conservative title overlay on remaining rows
+
+- Hypothesis: Keep the high-confidence direct-game Polymarket overrides fixed on liquid live markets, then still harvest the weaker title-futures signal on the rest of the seeded men field rather than discarding it entirely.
+- Data window: Base input `submissions/2026_stage2_current_snapshot_block_rate_polymarket_direct_replace_volume_gt_10k.csv` plus the live 2026 men’s title-futures board from `2026-ncaa-tournament-winner`.
+- Validation folds: None. Submission-time live overlay only.
+- Feature set: No LightGBM feature or model changes. Kept the `31` direct-game midpoint replacements fixed and applied the conservative title-futures team-offset overlay only to title-eligible rows not already replaced by direct markets.
+- LightGBM config: Unchanged from the refreshed-data current-snapshot block-rate benchmark. Overlay only.
+- Mean Brier: Not available. No historical validation for this live-only overlay stack.
+- Fold scores: Not available.
+- Artifacts: `artifacts/polymarket_direct_replace_volume_gt_10k_plus_title_overlay_conservative/adjusted_rows.csv`, `artifacts/polymarket_direct_replace_volume_gt_10k_plus_title_overlay_conservative/summary.json`.
+- Output submission: `submissions/2026_stage2_current_snapshot_block_rate_polymarket_direct_replace_volume_gt_10k_plus_title_conservative.csv`.
+- Notes: The current title board resolved `64` seeded teams and left `4` seeded teams with missing live title markets, which were treated as zero title probability. Raw title overlay coverage was `2278` seeded men field rows; after excluding the `31` direct-replaced rows, `2247` title-overlay rows remained eligible. The written final submission preserved all `31` direct-replaced rows exactly, passed submission sanity checks, and produced title-only mean absolute move `0.00657` versus the direct-only submission with max move `0.03`. Because many filtered title rows had capped delta `0`, the title audit contains `2247` eligible rows while `1803` rows changed in the final file versus the direct-only submission.
+- Next step: Decide whether the combined stack should be the live entry or whether the title overlay remains too noisy relative to the direct-only aggressive submission.
