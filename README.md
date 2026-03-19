@@ -2,6 +2,45 @@
 
 ![Journal experiment progress](docs/journal_validation_brier_timeline.png)
 
+## Key Learnings
+
+The final solution is not that important going forward, but the research loop is, so the most useful files from this repo are `checklist-prompt.md`, `AGENTS.md` and `JOURNAL.md`.
+
+These are examples of prompts that I "evolved" manually to get the model to run for a long time. Every time I found a behavior I didn't like, I asked Codex to tell me which instruction got him to do it and fixed it.
+
+Some significant examples:
+
+### `checklist-prompt.md`
+
+This was my autonomous feature engineering prompt. I'm an [old-school Kaggler](https://www.kaggle.com/mariofilho), so my winning solutions were heavily due to engineering features and getting better single models that I could ensemble. This is why I picked this as a good autonomous loop.
+
+Just asking the LLM to iterate on features didn't work. Also, I found that splitting it into two parts: first ask for the model to dump a checklist of feature family ideas to an MD file and then asking another session/agent to run the experiment loop makes it work very well.
+
+`For every pending feature family (unchecked) test adding at least 10 new features`, `It's better to test more features and get no improvement than not testing ideas.`, `Complete one item/family at a time. Work autonomously and only stop when you
+have finished the list.` - I wanted to make sure the model tried more than a single feature, but didn't try 200 slightly different variations just to accumulate iterations. Asking the model to "stop only after you do N iterations" made it take shortcuts like creating a big loop of small variations claiming each was an iteration.
+
+`Update the checklist and journal as you complete each item, before moving to the next one.` - This is important, or the LLM will leave the update to the end and might forget what it did. Also, I like the idea of some parts of the checklist getting back to the recent prompts as it works.
+
+`Treat partial progress as non-terminal. Never end the turn just to report status.` - This was a late addition after I asked it why it decided to stop the loop. I like to use LLMs own words in prompts (like "partial progress", "non-terminal") because it might hit embeddings we would not otherwise.
+
+### `AGENTS.md`
+
+In general, it's important to make the rules very clear to the LLM. Tell it about the metric, where it can find available data, what it can and can't do. A simple structure I have used successfully for prompts is:
+
+- Task
+- Constraints
+- Goal
+
+`As we get deeper into research, it's expected that we will have many iterations without progress in our metric. This is completely normal. Don't get discouraged by it and just look for new angles and unexplored approaches.` - If you don't give it a checklist (like I did above), Codex tends to claim it's not possible to improve a metric after a few unsuccessful trials. This seems to have reduced this issue, though the checklist solution is better.
+
+`Evaluation And Validation` - This is crucial, as I talk about later in this article. Be redundant in the instructions if necessary to make the model paranoid about lookahead bias and future leakage.
+
+`Default experiment runs should be validation-only.`, `Only create a full Stage 2 submission file and persist trained model artifacts when the user explicitly asks for them.`, `For routine rejected experiments, a validation summary is enough. Do not require model dumps or submission artifacts to consider the run complete.` - At first Codex ran a full pipeline saving the model and submission files for each experiment. We don't need this, as most experiments will fail and we can pick the one we want at the end to reproduce and submit.
+
+`Use JOURNAL.md at the repository root to log experiments.`, `Log every completed run that changes...` - This is what allows the model to work cross-sessions/days/compactions. Very important.
+
+## Why Did I Do This?
+
 I was inspired by [Dimitris Papailiopoulos](https://github.com/anadim/AdderBoard/)'s experiments with autonomous research loops for finding the smallest Transformer that could learn to add two 10-digit numbers.
 
 That made me want to try a semi-autonomous, "vibe-coded" approach on a real machine learning competition.
@@ -98,6 +137,7 @@ Mike Kim's seeded-team filtered-quality idea was an even bigger win and improved
 Then the Vilnius notebook's unregularized filtered-quality fit beat Mike's version in iteration 32, and the capped-margin follow-up became the additive second quality view in iteration 38, which improved all 5 folds again.
 
 So the notebooks were useful less as blueprints to copy and more as a map of promising ideas that could be translated, stress-tested, and kept only when they actually held up in our validation scheme.
+
 
 ## Final Solution
 
