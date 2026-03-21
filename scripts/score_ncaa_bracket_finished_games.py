@@ -86,11 +86,15 @@ def parse_optional_int(value: str) -> int | None:
     return int(stripped_value)
 
 
-def parse_team_result(team_node: Tag) -> ParsedTeamResult:
+def parse_team_result(team_node: Tag) -> ParsedTeamResult | None:
     seed_node = team_node.select_one("span.overline")
     body_nodes = team_node.select("p.body")
     if seed_node is None or len(body_nodes) < 2:
         raise ValueError("Unexpected team markup while parsing finished bracket results.")
+
+    score_text = body_nodes[1].get_text(strip=True)
+    if not score_text:
+        return None
 
     class_attribute = team_node.get("class")
     if class_attribute is None:
@@ -101,7 +105,7 @@ def parse_team_result(team_node: Tag) -> ParsedTeamResult:
         classes = {str(class_name) for class_name in class_attribute}
     return ParsedTeamResult(
         name=body_nodes[0].get_text(strip=True),
-        score=int(body_nodes[1].get_text(strip=True)),
+        score=int(score_text),
         seed=parse_optional_int(seed_node.get_text(strip=True)),
         is_loser="team-loser" in classes,
     )
@@ -121,11 +125,16 @@ def extract_finished_games_from_dom(html: str) -> list[ParsedGameResult]:
         if len(team_nodes) != 2:
             raise ValueError(f"Expected 2 teams for finished game {game_id}, found {len(team_nodes)}.")
 
+        first_team = parse_team_result(team_nodes[0])
+        second_team = parse_team_result(team_nodes[1])
+        if first_team is None or second_team is None:
+            continue
+
         parsed_games.append(
             ParsedGameResult(
                 game_id=game_id,
                 is_play_in=anchor_node.find_parent(class_="first-four") is not None,
-                teams=(parse_team_result(team_nodes[0]), parse_team_result(team_nodes[1])),
+                teams=(first_team, second_team),
             )
         )
 
@@ -317,6 +326,15 @@ def resolve_team_id(team_name: str, team_spelling_rows: list[tuple[str, int]]) -
         if len(longest_spelling_matches) == 1:
             return next(iter(longest_spelling_matches))
         raise ValueError(f"Ambiguous contained match while resolving team name {team_name!r}.")
+
+    compact_normalized_team_name = normalized_team_name.replace(" ", "")
+    compact_matches = {
+        team_id for spelling, team_id in team_spelling_rows if spelling.replace(" ", "") == compact_normalized_team_name
+    }
+    if len(compact_matches) == 1:
+        return next(iter(compact_matches))
+    if len(compact_matches) > 1:
+        raise ValueError(f"Ambiguous compact match while resolving team name {team_name!r}.")
 
     raise ValueError(f"Could not resolve bracket team name {team_name!r}.")
 
