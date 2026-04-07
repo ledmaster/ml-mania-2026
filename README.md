@@ -242,12 +242,19 @@ After that, I kept those `31` direct replacements fixed and applied the conserva
 | Snapshot | Meaning | Mean Brier | Artifact |
 | --- | --- | ---: | --- |
 | Refreshed current snapshot | Reproduced benchmark used for the archived base submission | 0.159773 | [`artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json`](artifacts/final_stage2_current_snapshot_block_rate/validation_summary.json) |
-| Final Kaggle result | Fill in after the competition ends: final rank, score, and the submission that counted | TBD | TBD |
+| Final Kaggle result | Final leaderboard finish: `249th`, ahead of `92%` of participants | 0.1261605 | [`docs/final-pos.png`](docs/final-pos.png) |
 
 Refreshed-snapshot fold scores: `2021=0.178380`, `2022=0.185079`, `2023=0.171144`, `2024=0.142189`, `2025=0.122073`.
 
 A few days before the end, the local Kaggle data was refreshed and some rows were corrected. That changed the validation scores slightly, so the numbers shown here are the post-refresh ones used for the final archived submission.
 
+## End of Experiment
+
+![Final leaderboard position](docs/final-pos.png)
+
+The experiment is over. The final submission finished `249th`, which beat `92%` of participants.
+
+With the caveat that this was a higher-than-usual randomness competition, Codex with GPT 5.4 seems good and reliable enough to assist in building day-to-day ML solutions.
 
 ## Repository Guide
 
