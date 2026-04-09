@@ -260,3 +260,63 @@ With the caveat that this was a higher-than-usual randomness competition, Codex 
 
 - [JOURNAL.md](JOURNAL.md): full experiment log, including every accepted and rejected run.
 - [scripts/generate_final_stage2_current_snapshot_block_rate_submission.py](scripts/generate_final_stage2_current_snapshot_block_rate_submission.py): canonical public entrypoint for rebuilding the archived base submission.
+
+## Post-Mortem Comparison to 1st Place (by GPT 5.4 XHigh)
+
+After reading the [1st place writeup](https://www.kaggle.com/competitions/march-machine-learning-mania-2026/writeups/march-machine-learning-mania-2026-1st-place-solut), my main conclusion is that the offline-model gap was much smaller than the final leaderboard gap suggests.
+
+The winner reported a calibrated cross-validation Brier of `0.1590`. Our accepted benchmark was `0.159473` on the pre-refresh snapshot and `0.159773` on the refreshed snapshot. That is a real gap, but not a dramatic one. The bigger difference seems to be a handful of tournament-specific decisions rather than a fundamentally different class of model.
+
+- He attacked the exact area where our diagnostics said we were weakest: near-even men's games and small seed-gap matchups. Our own error analysis flagged mid-confidence rows, `abs_seed_gap=1`, and the larger men low-gap routing regime as recurring weak points.
+- He injected stronger current-state men's information into the model through manual injury deductions and hand-tuned reranking. We did not carry injuries into the core model, and our late Polymarket overlays helping the men's side is good evidence that missing current-state information mattered.
+- He treated men and women as separate modeling problems from the start. Our final system still used a pooled backbone with division-aware calibration and routing layered on top.
+- He was more willing to optimize for leaderboard upside instead of only robust walk-forward behavior. Global isotonic calibration and snapping very extreme probabilities to `0` or `1` are both more aggressive than the way this repo selected and shipped the base model.
+- He stayed much more minimalist on the final feature set. Our final submission came from a routed multi-branch LightGBM stack with multiple quality views, bracket geometry, and late-stage probability routing, while his final solution concentrated on seed differential, a custom rating differential, quality wins, and one women's stat feature.
+
+My read is that his edge came mostly from better men's current-state priors, better reranking inside similar seed bands, and more aggressive post-processing, not from a massively superior validation score. If I were rerunning this competition, the first follow-up would be a simple men-only current-state adjustment layer plus a cleaner same-seed or adjacent-seed reranker before adding any more ensemble complexity.
+
+## Post-Mortem Comparison to 2nd Place (by GPT 5.4 XHigh)
+
+After reading the [2nd place writeup](https://www.kaggle.com/competitions/march-machine-learning-mania-2026/writeups/2nd-place-solution-for-the-march-machine-learning), my main conclusion is almost the opposite of the 1st place comparison: this looks less like a stronger average-year model and more like a simpler, chalk-friendly tournament model that happened to match 2026 very well.
+
+Compared to this repo, the 2nd place solution is dramatically simpler. It uses a pooled men's + women's training set, a `60 / 40` XGBoost plus Logistic Regression blend, a compact seed/Elo/Massey/efficiency feature set, and explicit clipping to `[0.02, 0.98]`. Our final archived submission came from a routed LightGBM stack with bracket geometry, multiple quality views, nested calibration, and men/women-specific probability routing.
+
+The biggest difference is validation philosophy. This repo used strict season-based walk-forward validation and only accepted a candidate if it lowered mean Brier and improved at least `4` of the last `5` seasons. The 2nd place writeup used random `10`-fold cross-validation over the combined tournament training set. That makes the reported leaderboard finish much harder to interpret as evidence of a stronger underlying model. In fact, their own writeup reports Logistic Regression outperforming XGBoost standalone in both genders, which suggests the final blend was chosen more for tournament fit than for a cleaner average-year validation story.
+
+- Relative to us, the 2nd place solution appears to have benefited from simplicity, strong seed-and-ranking priors, and explicit tail control in a very chalky year.
+- Relative to 1st place, it looks much less sophisticated: no injury adjustments, no hand-tuned reranking layer, no men's/women's separation at training time, and no clearly superior offline validation score.
+- Relative to both winners, it reinforces that 2026 rewarded conservative, seed-aligned probabilities more than a typical year.
+
+My read is that the 2nd place solution is not the main blueprint to copy. The more useful lesson is to keep a very strong simple seed/Elo/Massey baseline around as an anti-overengineering benchmark, while still prioritizing the kinds of men-specific current-state adjustments and reranking ideas that the 1st place writeup handled more directly.
+
+## Post-Mortem Comparison to 3rd Place (by GPT 5.4 XHigh)
+
+After reading the [3rd place writeup](https://www.kaggle.com/competitions/march-machine-learning-mania-2026/writeups/3rd-place-solution-march-machine-learning-mania), my main conclusion is that it is the hardest one to compare directly to this repo because it is not just a model writeup. It is a full submission-time system built around separate men's and women's Logistic Regression models, aggressive feature pruning, and a heavy external-information layer: Barttorvik, KenPom-style preseason data, AP Poll, coach history, women's NET, ESPN BPI, Vegas moneylines, and Kalshi futures.
+
+Relative to this repo, the core modeling choice is much simpler. The base model is just Logistic Regression on differential features with gender-specific pruning and regularization, not a routed multi-branch LightGBM stack. But the overall submission is much more operationally aggressive because the final predictions are heavily blended with live market probabilities, especially in Round 1 where the men's submission trusts the market consensus at `90%` and the women's at `75%`.
+
+The most important difference is that the 3rd place approach explicitly turns the final submission into a market-assisted prediction product rather than a self-contained pre-tournament statistical model. That likely mattered a lot in a year where current-state information, matchup-specific context, and live pricing were highly valuable. It also means the comparison is less apples-to-apples than either the 1st or 2nd place solutions.
+
+- Relative to us, the 3rd place solution likely gained most from external information and market blending, not from a more complex core learner.
+- Relative to 1st place, it is less hand-crafted around committee seeding and custom reranking, but much stronger on external current-state inputs.
+- Relative to 2nd place, it is far more ambitious operationally: separate men's and women's models, much heavier feature pruning, and a much more serious market overlay.
+- The reported leave-one-season-out CV of `0.12352` is far better than the internal-data solutions, but it should be interpreted with caution because it depends on a wider external data stack and on point-in-time assumptions that are harder to verify than the fully self-contained Kaggle-data pipelines.
+
+My read is that the 3rd place solution is the strongest example of a submission-time edge built from outside information. If I were borrowing one lesson from it, it would not be to replace LightGBM with Logistic Regression by default. It would be to separate the problem into two layers: a robust internal benchmark and a deliberately external, market-aware overlay layer that is evaluated and governed separately.
+
+## Final Comparison Across Top Solutions (by GPT 5.4 XHigh)
+
+Looking across the top three writeups, each one beat this repo in a different way.
+
+- `1st place` looks like the strongest apples-to-apples competitor. It stayed mostly inside the competition ecosystem, separated men and women, added men-specific current-state judgment, and reranked teams inside the seed structure more directly than we did.
+- `2nd place` looks like the strongest simplicity baseline. It says that in a chalk-heavy year, a compact seed/Elo/Massey/efficiency model with conservative tail handling can outperform a much more elaborate pipeline.
+- `3rd place` looks like the strongest external-information system. It treated the model as only one component of the final submission and leaned heavily on live market and external ranking information.
+- `This repo` looks strongest in research-loop discipline and validation rigor. The walk-forward protocol, the `4-of-5` acceptance rule, and the experiment log made the process much more trustworthy than a typical competition workflow, even if the final submission underused current-state information.
+
+My overall conclusion is that the biggest missing piece was not more model complexity. It was a cleaner separation between:
+
+- a robust internal benchmark selected under strict walk-forward validation
+- a men-specific current-state reranking layer
+- a submission-time external-information overlay that could be audited separately from the base model
+
+If I were rerunning the competition, that is the architecture I would aim for: keep the disciplined benchmark, keep a simple anti-overfitting baseline in the loop, add a focused men-side reranker, and treat market-based adjustments as a distinct final-mile system rather than mixing everything into one research objective.
